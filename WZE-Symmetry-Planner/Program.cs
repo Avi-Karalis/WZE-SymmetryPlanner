@@ -12,14 +12,32 @@ using System.Text;
 using Npgsql;
 
 
-DirectoryInfo? solutionDirectory = new(Directory.GetCurrentDirectory());
-while (solutionDirectory is not null && !solutionDirectory.EnumerateFiles("*.sln").Any())
+string? envFile = null;
+
+foreach (string startDirectory in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
 {
-    solutionDirectory = solutionDirectory.Parent;
+    DirectoryInfo? directory = new(startDirectory);
+
+    while (directory is not null)
+    {
+        string candidate = Path.Combine(directory.FullName, ".env");
+
+        if (File.Exists(candidate))
+        {
+            envFile = candidate;
+            break;
+        }
+
+        directory = directory.Parent;
+    }
+
+    if (envFile is not null)
+    {
+        break;
+    }
 }
 
-string envFile = Path.Combine(solutionDirectory?.FullName ?? Directory.GetCurrentDirectory(), ".env");
-if (File.Exists(envFile))
+if (envFile is not null)
 {
     Env.Load(envFile);
 }

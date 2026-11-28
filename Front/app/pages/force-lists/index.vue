@@ -1,10 +1,25 @@
 <template>
     <div class="p-4 sm:p-6 max-w-4xl mx-auto">
         <PageHeader title="Force Lists">
-            <NuxtLink to="/force-lists/create" class="btn-primary">+ New Force List</NuxtLink>
+            <div class="flex items-center gap-2">
+                <button
+                    class="btn-secondary"
+                    :disabled="!isOnline || syncing || pendingCount === 0"
+                    @click="syncPending"
+                >
+                    {{ syncing ? 'Syncing...' : `Sync now (${pendingCount})` }}
+                </button>
+                <NuxtLink to="/force-lists/create" class="btn-primary">+ New Force List</NuxtLink>
+            </div>
         </PageHeader>
 
         <LoadingError :loading="loading" :error="error" />
+        <p v-if="!isOnline" class="mb-4 rounded-lg border border-yellow-700 bg-yellow-900/30 p-3 text-sm text-yellow-200">
+            Offline mode: lists and edits are saved in this browser and will sync when reconnected.
+        </p>
+        <p v-if="syncError" class="mb-4 rounded-lg border border-red-700 bg-red-900/30 p-3 text-sm text-red-200">
+            {{ syncError }}
+        </p>
 
         <div v-if="forceLists.length" class="grid gap-4">
             <div
@@ -19,6 +34,8 @@
                         <span>Allegiance: <span class="text-gray-700 dark:text-gray-200">{{ fl.allegiance }}</span></span>
                         <span>Max DP: <span class="text-gray-700 dark:text-gray-200">{{ fl.maxDp }}</span></span>
                         <span>Units: <span class="text-gray-700 dark:text-gray-200">{{ fl.units?.length ?? 0 }}</span></span>
+                        <span v-if="fl.syncStatus === 'pending'" class="text-yellow-500">Saved locally · Sync pending</span>
+                        <span v-else-if="fl.syncStatus === 'conflict'" class="text-red-500">Sync conflict</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -34,12 +51,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 
-const { forceLists, loading, error, fetchAll, remove } = useForceLists()
+const { forceLists, loading, error, fetchAll, remove, syncError, pendingCount, syncing, syncPending } = useForceLists()
 const deleteTarget = ref(null)
+const isOnline = ref(true)
 
-onMounted(fetchAll)
+function updateOnlineStatus() {
+    isOnline.value = navigator.onLine
+}
+
+onMounted(() => {
+    updateOnlineStatus()
+    window.addEventListener('online', updateOnlineStatus)
+    window.addEventListener('offline', updateOnlineStatus)
+    fetchAll()
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('online', updateOnlineStatus)
+    window.removeEventListener('offline', updateOnlineStatus)
+})
 
 function confirmDelete(fl) {
     deleteTarget.value = fl

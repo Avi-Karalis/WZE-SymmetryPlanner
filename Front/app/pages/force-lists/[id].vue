@@ -9,6 +9,19 @@
 			Loading force list...
 		</div>
 		<LoadingError :error="loadError" />
+        <div v-if="forceList && !isOnline" class="mb-4 rounded-lg border border-yellow-700 bg-yellow-900/30 p-3 text-sm text-yellow-200">
+            Offline mode: changes are saved in this browser and will sync when reconnected.
+        </div>
+        <div v-else-if="forceList?.syncStatus === 'pending'" class="mb-4 rounded-lg border border-yellow-700 bg-yellow-900/30 p-3 text-sm text-yellow-200">
+            Changes saved locally. Sync is pending.
+        </div>
+        <div v-if="forceList?.syncStatus === 'conflict'" class="mb-4 rounded-lg border border-red-700 bg-red-900/30 p-3 text-sm text-red-200">
+            <p>{{ forceList.syncError || 'This list changed on another device. Choose which copy to keep.' }}</p>
+            <div v-if="isOnline" class="mt-3 flex flex-wrap gap-2">
+                <button class="btn-primary" @click="resolveConflict('local')">Keep my local version</button>
+                <button class="btn-secondary" @click="resolveConflict('server')">Use server version</button>
+            </div>
+        </div>
 
 		<template v-if="forceList">
 			<!-- Title bar -->
@@ -31,8 +44,8 @@
 					</div>
 				</div>
 				<div class="flex gap-2 shrink-0">
-					<button class="btn-validate flex-1 sm:flex-none" @click="runValidation" :disabled="validating">
-						{{ validating ? "Validating..." : "Validate List" }}
+                    <button class="btn-validate flex-1 sm:flex-none" @click="runValidation" :disabled="validating || !isOnline">
+                        {{ !isOnline ? "Validation requires internet" : validating ? "Validating..." : "Validate List" }}
 					</button>
 					<button class="btn-secondary flex-1 sm:flex-none" @click="showRoster = true">View Roster</button>
 				</div>
@@ -454,11 +467,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const { getById, addUnit: apiAddUnit, removeUnit: apiRemoveUnit, addAsset: apiAddAsset, removeAsset: apiRemoveAsset, validate, loading, getAssetsForFaction } = useForceLists()
+const { getById, addUnit: apiAddUnit, removeUnit: apiRemoveUnit, addAsset: apiAddAsset, removeAsset: apiRemoveAsset, validate, loading, getAssetsForFaction, resolveConflict: resolveListConflict } = useForceLists()
 const { fetchByFaction, fetchAllies } = useUnits()
 const forceList = ref(null)
 const loadError = ref(null)
@@ -470,12 +483,27 @@ const loadingAssets = ref(false)
 const unitSearch = ref('')
 const filterDesignation = ref('')
 const showRoster = ref(false)
+const isOnline = ref(true)
 const factionUnits = ref([])
 const allyUnits = ref([])
+
+function getErrorMessage(error) {
+    const data = error?.response?.data
+    if (typeof data === 'string') return data
+    if (data?.message || data?.detail || data?.title) return data.message || data.detail || data.title
+    if (data?.errors) {
+        const messages = Object.values(data.errors).flat().filter(message => typeof message === 'string')
+        if (messages.length) return messages.join(' ')
+    }
+    return error?.message || 'An unexpected error occurred.'
+}
 
 const selectedAssets = computed(() => forceList.value?.assets ?? [])
 console.log(selectedAssets.value	)
 onMounted(async () => {
+    isOnline.value = navigator.onLine
+    window.addEventListener('online', updateOnlineStatus)
+    window.addEventListener('offline', updateOnlineStatus)
 	await loadForceList()
 
 	if (!forceList.value) return
@@ -495,6 +523,15 @@ onMounted(async () => {
 		loadingAssets.value = false
 	}
 })
+
+onBeforeUnmount(() => {
+    window.removeEventListener('online', updateOnlineStatus)
+    window.removeEventListener('offline', updateOnlineStatus)
+})
+
+function updateOnlineStatus() {
+    isOnline.value = navigator.onLine
+}
 
 async function loadForceList() {
 	forceList.value = await getById(route.params.id)
@@ -572,7 +609,7 @@ const filteredAvailable = computed(() => {
 })
 async function addAsset(asset) {
 	try {
-		await apiAddAsset(forceList.value.id, asset.id)
+        await apiAddAsset(forceList.value.id, asset)
 		await loadForceList()
 		validationResult.value = null
 	} catch (e) {
@@ -591,12 +628,21 @@ async function removeAsset(asset) {
 }
 async function addUnit(unit) {
 	try {
-		await apiAddUnit(forceList.value.id, unit.id)
+        await apiAddUnit(forceList.value.id, unit)
 		await loadForceList()
 		validationResult.value = null
 	} catch (e) {
-		alert('Failed to add unit: ' + (e.response?.data || e.message))
+        alert('Failed to add unit: ' + getErrorMessage(e))
 	}
+}
+
+async function resolveConflict(resolution) {
+    try {
+        await resolveListConflict(forceList.value.id, resolution)
+        await loadForceList()
+    } catch (e) {
+        alert('Failed to resolve sync conflict: ' + (e.response?.data?.message || e.message))
+    }
 }
 
 async function removeUnit(unit) {
@@ -615,7 +661,7 @@ async function runValidation() {
 	try {
 		validationResult.value = await validate(forceList.value.id)
 	} catch (e) {
-		alert('Validation failed: ' + (e.response?.data || e.message))
+        alert('Validation failed: ' + getErrorMessage(e))
 	} finally {
 		validating.value = false
 	}

@@ -16,5 +16,6 @@ namespace Application.Interfaces {
         Task<List<AssetReadDTO>> GetAssetsForFactionAsync(string faction);
         Task AddAsset(Guid forceListId, Guid assetId);
         Task RemoveAsset(Guid forceListId, Guid assetId);
+        Task<ForceListSyncResultDto> SyncAsync(ForceListSyncDto dto, Guid userId, bool includeTesting = false);
     }
 }

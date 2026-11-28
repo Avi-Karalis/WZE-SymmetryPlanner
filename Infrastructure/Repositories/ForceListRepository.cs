@@ -35,6 +35,14 @@ namespace Infrastructure.Repositories {
                 .FirstOrDefaultAsync(f => f.Id == id && f.DeletedAt == null)
                 ?? throw new KeyNotFoundException("Force list not found");
         }
+        public Task<ForceList?> GetForSyncAsync(Guid id) => _context.ForceLists
+            .Include(f => f.Allegiance)
+            .Include(f => f.ForceListUnits)
+                .ThenInclude(flu => flu.Unit)
+            .Include(f => f.ForceListAssets)
+                .ThenInclude(fla => fla.Asset)
+            .FirstOrDefaultAsync(f => f.Id == id);
+
         public Task<Guid?> GetOwnerIdAsync(Guid id) => _context.ForceLists
             .Where(f => f.Id == id && f.DeletedAt == null)
             .Select(f => (Guid?)f.UserId)

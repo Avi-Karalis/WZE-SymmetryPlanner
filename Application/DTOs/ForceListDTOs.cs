@@ -21,6 +21,7 @@ namespace Application.DTOs {
         int CurrentSp,
         Guid UserId
     ) {
+        public long Revision { get; set; }
         public ICollection<UnitReadDto> Units { get; set; } = new List<UnitReadDto>();
         public ICollection<AssetReadDTO> Assets { get; set; } = new List<AssetReadDTO>();
     };
@@ -52,4 +53,18 @@ namespace Application.DTOs {
     );
     public record ForceListAddUnitDto(Guid UnitId);
     public record ForceListRemoveUnitDto(Guid UnitId);
+
+    public record ForceListSyncDto(
+        Guid Id,
+        string Name,
+        string Faction,
+        int MaxDp,
+        AllegianceType Allegiance,
+        IReadOnlyList<Guid> UnitIds,
+        IReadOnlyList<Guid> AssetIds,
+        long ExpectedRevision,
+        Guid MutationId
+    );
+
+    public record ForceListSyncResultDto(Guid Id, long Revision, Guid MutationId);
 }

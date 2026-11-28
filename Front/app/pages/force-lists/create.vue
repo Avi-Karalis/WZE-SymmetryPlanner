@@ -6,8 +6,15 @@
         </div>
 
         <LoadingError :loading="loadingFactions" />
+        <p v-if="!isOnline" class="mb-4 rounded-lg border border-yellow-700 bg-yellow-900/30 p-3 text-sm text-yellow-200">
+            Offline mode: this draft will be stored locally and synced after reconnecting.
+        </p>
 
-        <form v-if="!loadingFactions" @submit.prevent="submit" class="bg-gray-100 dark:bg-gray-800 rounded-lg p-6 flex flex-col gap-4 text-gray-800 dark:text-gray-100">
+        <p v-if="!loadingFactions && !factions.length" class="text-sm text-yellow-200">
+            No catalog is cached yet. Connect once to download faction and unit data before creating a list offline.
+        </p>
+
+        <form v-if="!loadingFactions && factions.length" @submit.prevent="submit" class="bg-gray-100 dark:bg-gray-800 rounded-lg p-6 flex flex-col gap-4 text-gray-800 dark:text-gray-100">
             <FormField label="List Name" :required="true">
                 <input v-model="form.name" class="field-input" placeholder="e.g. My Capitol Strike Force" required />
             </FormField>
@@ -51,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 // Placeholder user ID - replace with real auth when available
@@ -63,6 +70,7 @@ const { getFactions, create, error } = useForceLists()
 const factions = ref([])
 const loadingFactions = ref(true)
 const saving = ref(false)
+const isOnline = ref(true)
 
 const form = ref({
     name: '',
@@ -72,12 +80,24 @@ const form = ref({
     userId: PLACEHOLDER_USER_ID,
 })
 
+function updateOnlineStatus() {
+    isOnline.value = navigator.onLine
+}
+
 onMounted(async () => {
+    updateOnlineStatus()
+    window.addEventListener('online', updateOnlineStatus)
+    window.addEventListener('offline', updateOnlineStatus)
     try {
         factions.value = await getFactions()
     } finally {
         loadingFactions.value = false
     }
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('online', updateOnlineStatus)
+    window.removeEventListener('offline', updateOnlineStatus)
 })
 
 async function submit() {

@@ -1,19 +1,43 @@
 // composables/useUnits.js
 import { ref } from 'vue'
+import { getOfflineCatalogValue, saveOfflineCatalogValue } from '../utils/offlineStore.js'
 
 export function useUnits() {
   const { $axios } = useNuxtApp()
+  const { user } = useAuth()
   const units = ref([])
   const loading = ref(false)
   const error = ref(null)
+
+  async function cacheUnits(key, items) {
+    const userId = user.value?.id
+    if (!userId) return
+    await saveOfflineCatalogValue(userId, key, items)
+    const values = Array.isArray(items) ? items : [items]
+    await Promise.all(values.filter(Boolean).map(unit => saveOfflineCatalogValue(userId, `unit:${unit.id}`, unit)))
+  }
+
+  async function fetchCatalog(key, endpoint) {
+    const userId = user.value?.id
+    if (!userId) return []
+    if (navigator.onLine) {
+      try {
+        const response = await $axios.get(endpoint)
+        await cacheUnits(key, response.data)
+        return response.data
+      } catch (err) {
+        error.value = err
+      }
+    }
+    return (await getOfflineCatalogValue(userId, key)) ?? []
+  }
 
   const fetchAll = async () => {
     if (process.server) return
     loading.value = true
     error.value = null
     try {
-      const res = await $axios.get('/Unit')
-      units.value = res.data
+      units.value = await fetchCatalog('units:all', '/Unit')
     } catch (err) {
       error.value = err
       console.error('Failed to fetch units', err)
@@ -25,8 +49,7 @@ export function useUnits() {
   const fetchByFaction = async (faction) => {
     if (process.server) return []
     try {
-      const res = await $axios.get(`/Unit/by-faction/${encodeURIComponent(faction)}`)
-      return res.data
+      return await fetchCatalog(`units:faction:${faction}`, `/Unit/by-faction/${encodeURIComponent(faction)}`)
     } catch (err) {
       error.value = err
       console.error(`Failed to fetch units for faction ${faction}`, err)
@@ -37,8 +60,7 @@ export function useUnits() {
   const fetchAllies = async (allegianceType) => {
     if (process.server) return []
     try {
-      const res = await $axios.get(`/Unit/allies/${allegianceType}`)
-      return res.data
+      return await fetchCatalog(`units:allies:${allegianceType}`, `/Unit/allies/${allegianceType}`)
     } catch (err) {
       error.value = err
       console.error(`Failed to fetch allies for allegianceType ${allegianceType}`, err)
@@ -50,8 +72,7 @@ export function useUnits() {
     if (process.server) return null
     loading.value = true
     try {
-      const res = await $axios.get(`/Unit/${id}`)
-      return res.data
+      return await fetchCatalog(`unit:${id}`, `/Unit/${id}`)
     } catch (err) {
       error.value = err
       console.error(`Failed to fetch unit ${id}`, err)

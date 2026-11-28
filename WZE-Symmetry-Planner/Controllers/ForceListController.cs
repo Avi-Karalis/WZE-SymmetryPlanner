@@ -1,8 +1,10 @@
 ﻿using Application.DTOs;
 using Application.Interfaces;
+using Application.Services;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace WZE_Symmetry_Planner.Controllers {
@@ -52,10 +54,35 @@ namespace WZE_Symmetry_Planner.Controllers {
             var userId = CurrentUserId;
             var user = await _userService.GetByIdAsync(userId);
             if (user is null)
-                return Unauthorized(new { message = "User session expired. Please log in again." });
+                return Unauthorized(new { message = "Authenticated user was not found. Sign out and back in; if this persists, verify that login and force-list requests use the same database." });
             var dtoWithUser = dto with { UserId = userId };
             var id = await _service.CreateForceListAsync(dtoWithUser);
             return Ok(new { ForceListId = id });
+        }
+
+        [HttpPut("{id:guid}/sync")]
+        public async Task<IActionResult> Sync(Guid id, [FromBody] ForceListSyncDto dto) {
+            if (id != dto.Id) return BadRequest(new { message = "Route ID must match the request ID." });
+            if (await _userService.GetByIdAsync(CurrentUserId) is null)
+                return Unauthorized(new { message = "Authenticated user was not found. Sign out and back in; if this persists, verify that login and force-list requests use the same database." });
+
+            try {
+                return Ok(await _service.SyncAsync(dto, CurrentUserId, CanSeeTestingUnits));
+            } catch (ForceListSyncConflictException ex) {
+                return Conflict(new { message = ex.Message });
+            } catch (UnauthorizedAccessException) {
+                return Forbid();
+            } catch (DbUpdateConcurrencyException) {
+                return Conflict(new { message = "The force list changed on another device." });
+            } catch (DbUpdateException) {
+                return Conflict(new { message = "The force list could not be synchronized. Refresh and retry." });
+            } catch (ArgumentException ex) {
+                return BadRequest(new { message = ex.Message });
+            } catch (KeyNotFoundException ex) {
+                return BadRequest(new { message = ex.Message });
+            } catch (InvalidOperationException) {
+                return BadRequest(new { message = "A selected unit or asset could not be found." });
+            }
         }
 
         [HttpPost("{id}/units")]
@@ -106,8 +133,9 @@ namespace WZE_Symmetry_Planner.Controllers {
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(Guid id) {
-            var result = await _service.GetByIdAsync(id);
-            if (result.UserId != CurrentUserId) return Forbid();
+            var ownerId = await _service.GetOwnerIdAsync(id);
+            if (ownerId == null) return NoContent();
+            if (ownerId != CurrentUserId) return Forbid();
             await _service.DeleteAsync(id);
             return NoContent();
         }

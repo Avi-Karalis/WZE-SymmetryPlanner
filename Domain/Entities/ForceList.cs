@@ -11,6 +11,8 @@ namespace Domain.Entities {
         public sbyte? CurrentSp { get; set; }
         public Guid UserId { get; set; }
         public User User { get; set; }
+        public long Revision { get; set; }
+        public Guid? LastMutationId { get; set; }
         public ICollection<ForceListAsset> ForceListAssets { get; set; } = new List<ForceListAsset>();
         public ICollection<ForceListUnit> ForceListUnits { get; set; } = new List<ForceListUnit>();
         private static readonly string[] AllyDesignations ={"Advisor","Seconding","Dark Cult"};

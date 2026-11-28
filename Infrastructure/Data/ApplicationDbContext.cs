@@ -98,6 +98,10 @@ namespace Infrastructure.Data {
                 .HasForeignKey(flu => flu.UnitId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<ForceList>()
+                .Property(forceList => forceList.Revision)
+                .IsConcurrencyToken();
+
             // Apply any additional configurations
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 

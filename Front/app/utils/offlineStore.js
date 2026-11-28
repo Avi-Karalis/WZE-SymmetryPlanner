@@ -46,6 +46,36 @@ export function saveOfflineList(userId, list) {
         store.put({ ...list, userId, storageKey: `${userId}:${list.id}` }))
 }
 
+export async function updateOfflineList(userId, id, update) {
+    const database = await openDatabase()
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(LIST_STORE, 'readwrite')
+        const store = transaction.objectStore(LIST_STORE)
+        const request = store.get(`${userId}:${id}`)
+        let updatedList = null
+
+        request.onsuccess = () => {
+            updatedList = request.result ?? null
+            if (updatedList) {
+                update(updatedList)
+                store.put(updatedList)
+            }
+        }
+        transaction.oncomplete = () => {
+            database.close()
+            resolve(updatedList)
+        }
+        transaction.onerror = () => {
+            database.close()
+            reject(transaction.error)
+        }
+        transaction.onabort = () => {
+            database.close()
+            reject(transaction.error)
+        }
+    })
+}
+
 export function deleteOfflineList(userId, id) {
     return requestFromStore(LIST_STORE, 'readwrite', store => store.delete(`${userId}:${id}`))
 }

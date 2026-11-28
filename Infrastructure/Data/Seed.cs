@@ -530,7 +530,7 @@ namespace Infrastructure.Data
 
             Unit nassalAlpha = new("Dark Legion - Algeroth", "Nassal Alpha", ["Leader"],
                 7, 1, 5, 13, 15, 7, -1, 22, 3, 10, 14, 30,
-                "Centurion", 1,
+                "Centurion, Necromutant", 1,
                 new List<UnitSpecialAbility> { determination, fearless, rebreather5, commandCentAndNecro, trainingFearlessCent }, ["Dark Legion - Algeroth"]);
             nassalAlpha.AddWeapons([groganach, underslungGrenadeAlg, skalakSword, frags]);
 

@@ -131,7 +131,9 @@ namespace Domain.Entities {
 
                     // Troopers must match both UnitType (via DesignationTypeLimit) AND
                     // have the "Trooper" designation (enforced by the pool filter above).
-                    int available = CountAvailableTroopers(trooperPool, trooperType);
+
+                    bool allowCenturionLeaders = unitType.Equals("Nassal Alpha", StringComparison.OrdinalIgnoreCase);
+                    int available = CountAvailableTroopers(trooperPool, trooperType, allowCenturionLeaders);
                     if (available < required)
                         errors.Add(
                             $"{unitCount} {unitType} {role}(s) require {required} '{trooperType}' Trooper(s), but only {available} available.");
@@ -139,18 +141,19 @@ namespace Domain.Entities {
             }
         }
 
-        private int CountAvailableTroopers(Dictionary<string, int> pool, string type) {
-            var types = type.Split(',').Select(t => t.Trim());
-            return types.Sum(t => pool.TryGetValue(t, out int c) ? c : 0);
-        }
+        private int CountAvailableTroopers(Dictionary<string, int> pool, string type, bool allowCenturionLeaders) {
+            int available = type.Equals("Any", StringComparison.OrdinalIgnoreCase)
+                ? pool.Values.Sum()
+                : type.Split(',').Select(t => t.Trim()).Sum(t => pool.TryGetValue(t, out int count) ? count : 0);
 
-        private bool HasEnoughTroopers(Dictionary<string, int> pool, string type, int count) {
-            if (type.Equals("Any", StringComparison.OrdinalIgnoreCase))
-                return pool.Values.Sum() >= count;
+            if (allowCenturionLeaders && (type.Equals("Any", StringComparison.OrdinalIgnoreCase) ||
+                type.Split(',').Any(t => t.Trim().Equals("Centurion", StringComparison.OrdinalIgnoreCase)))) {
+                available += Units.Count(u => u.UnitType.Equals("Centurion", StringComparison.OrdinalIgnoreCase)
+                    && HasEffectiveDesignation(u, "Leader")
+                    && !HasEffectiveDesignation(u, "Trooper"));
+            }
 
-            var types = type.Split(',').Select(t => t.Trim()).ToList();
-            int totalAvailable = types.Sum(t => pool.TryGetValue(t, out int c) ? c : 0);
-            return totalAvailable >= count;
+            return available;
         }
         private void ValidateSupportPoints(List<string> errors) {
             int spBudget = Units.Where(u => u.SPCost > 0).Sum(u => (int)u.SPCost); // SP granted by leaders

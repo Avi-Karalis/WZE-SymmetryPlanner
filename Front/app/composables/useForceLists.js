@@ -6,6 +6,7 @@ import {
     getOfflineLists,
     saveOfflineCatalogValue,
     saveOfflineList,
+    updateOfflineList,
 } from '../utils/offlineStore.js'
 
 let activeSync = null
@@ -201,20 +202,20 @@ export function useForceLists() {
             expectedRevision: list.revision ?? 0,
             mutationId,
         })
-        const current = await getOfflineList(userId, list.id)
+        const current = await updateOfflineList(userId, list.id, current => {
+            current.revision = response.data.revision
+            current.serverExists = true
+            if (!current.deleted && current.mutationId === mutationId) {
+                current.syncStatus = 'synced'
+                current.mutationId = null
+            }
+        })
         if (!current) return
-        current.revision = response.data.revision
-        current.serverExists = true
         if (current.deleted) {
             await $axios.delete(`/force-lists/${current.id}`)
             await deleteOfflineList(userId, current.id)
             return
         }
-        if (current.mutationId === mutationId) {
-            current.syncStatus = 'synced'
-            current.mutationId = null
-        }
-        await saveOfflineList(userId, current)
     }
 
     async function syncPending() {
@@ -273,13 +274,14 @@ export function useForceLists() {
     async function updateLocalList(id, update) {
         const userId = currentUserId()
         if (!userId) throw new Error('Sign in to edit force lists.')
-        const list = await getOfflineList(userId, id)
+        const list = await updateOfflineList(userId, id, list => {
+            if (list.deleted) return
+            update(list)
+            list.syncStatus = 'pending'
+            list.syncError = null
+            list.mutationId = crypto.randomUUID()
+        })
         if (!list || list.deleted) throw new Error('Force list not found.')
-        update(list)
-        list.syncStatus = 'pending'
-        list.syncError = null
-        list.mutationId = crypto.randomUUID()
-        await saveOfflineList(userId, list)
         await refreshLocalLists()
         if (isOnline()) await syncAfterCurrentRequest()
         return list

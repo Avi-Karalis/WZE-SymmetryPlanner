@@ -91,7 +91,7 @@
 						No units added yet.
 					</p>
 					<div class="flex flex-col gap-2">
-						<div v-for="unit in forceList.units" :key="unit.id" class="unit-card group" @click="
+                        <div v-for="(unit, index) in forceList.units" :key="`${unit.id}-${index}`" class="unit-card group" @click="
 							selectedUnit =
 							selectedUnit?.id === unit.id ? null : unit
 							">

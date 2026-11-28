@@ -103,37 +103,37 @@ builder.Services.AddCors(options => {
 });
 
 WebApplication app = builder.Build();
-app.UseCors("AllowLocalhost");
+// app.UseCors("AllowLocalhost");
 
-using (IServiceScope scope = app.Services.CreateScope()) {
-    var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<ApplicationDbContext>();
-    try
-    {
-        bool hasTables = context.Database.GetService<IRelationalDatabaseCreator>()
-            .Exists();
-        if (!hasTables){
-            Console.WriteLine("🧱 No tables detected. Ensuring database and migrations...");
-            string migrationsFolder = Path.Combine(Directory.GetCurrentDirectory(), "../Infrastructure/Migrations");
+//using (IServiceScope scope = app.Services.CreateScope()) {
+//    var services = scope.ServiceProvider;
+//    var context = services.GetRequiredService<ApplicationDbContext>();
+//    try
+//    {
+//        bool hasTables = context.Database.GetService<IRelationalDatabaseCreator>()
+//            .Exists();
+//        if (!hasTables){
+//            Console.WriteLine("🧱 No tables detected. Ensuring database and migrations...");
+//            string migrationsFolder = Path.Combine(Directory.GetCurrentDirectory(), "../Infrastructure/Migrations");
 
-            if (!Directory.Exists(migrationsFolder) || Directory.GetFiles(migrationsFolder, "*.cs").Length == 0){
-                Console.WriteLine("📦 No migrations found — creating initial migration...");
+//            if (!Directory.Exists(migrationsFolder) || Directory.GetFiles(migrationsFolder, "*.cs").Length == 0){
+//                Console.WriteLine("📦 No migrations found — creating initial migration...");
 
-                RunCommand("dotnet", "ef migrations add InitialCreate --project ../Infrastructure --startup-project .");
-            }
+//                RunCommand("dotnet", "ef migrations add InitialCreate --project ../Infrastructure --startup-project .");
+//            }
 
-            Console.WriteLine("⚙️ Applying migrations...");
-            RunCommand("dotnet", "ef database update --project ../Infrastructure --startup-project .");
-        }
-        if (!context.Units.Any()){
-            Console.WriteLine("🌱 Seeding initial data...");
-            SeedData.Seed(context);
-            Console.WriteLine("✅ Initial data seeded successfully.");
-        }
-    } catch (Exception ex){
-        Console.WriteLine($"An error occurred while migrating or initializing the database: {ex.Message}");
-    }
-}
+//            Console.WriteLine("⚙️ Applying migrations...");
+//            RunCommand("dotnet", "ef database update --project ../Infrastructure --startup-project .");
+//        }
+//        if (!context.Units.Any()){
+//            Console.WriteLine("🌱 Seeding initial data...");
+//            SeedData.Seed(context);
+//            Console.WriteLine("✅ Initial data seeded successfully.");
+//        }
+//    } catch (Exception ex){
+//        Console.WriteLine($"An error occurred while migrating or initializing the database: {ex.Message}");
+//    }
+//}
 
 if (app.Environment.IsDevelopment())
 {

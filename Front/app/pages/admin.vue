@@ -54,7 +54,7 @@
         <!-- Users tab -->
         <div v-if="tab === 'users' && isAdmin">
             <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                Role changes take effect after the user signs in again.
+                After changing a role, the user must sign out and back in for it to appear in their session.
             </p>
             <div v-if="users.length" class="grid gap-3">
                 <div

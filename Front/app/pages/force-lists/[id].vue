@@ -84,14 +84,14 @@
 				<div>
 					<h2 class="text-lg font-semibold mb-3">
 						Roster
-						<span class="text-gray-400 text-sm">({{ forceList.units?.length ?? 0 }} units)</span>
+						<span class="text-gray-400 text-sm">({{ sortedRosterUnits.length }} units)</span>
 					</h2>
 
-					<p v-if="!forceList.units?.length" class="text-gray-500 text-sm">
+					<p v-if="!sortedRosterUnits.length" class="text-gray-500 text-sm">
 						No units added yet.
 					</p>
 					<div class="flex flex-col gap-2">
-                        <div v-for="(unit, index) in forceList.units" :key="`${unit.id}-${index}`" class="unit-card group" @click="
+                        <div v-for="(unit, index) in sortedRosterUnits" :key="`${unit.id}-${index}`" class="unit-card group" @click="
 							selectedUnit =
 							selectedUnit?.id === unit.id ? null : unit
 							">
@@ -499,7 +499,15 @@ function getErrorMessage(error) {
 }
 
 const selectedAssets = computed(() => forceList.value?.assets ?? [])
-console.log(selectedAssets.value	)
+const sortedRosterUnits = computed(() =>
+	[...(forceList.value?.units ?? [])].sort((a, b) =>
+		(a.unitType ?? '').localeCompare(b.unitType ?? '', undefined, {
+			sensitivity: 'base',
+			numeric: true,
+		}),
+	),
+)
+
 onMounted(async () => {
     isOnline.value = navigator.onLine
     window.addEventListener('online', updateOnlineStatus)

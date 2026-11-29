@@ -15,9 +15,13 @@ namespace Application.Services {
 
         public Task<IEnumerable<User>> GetAllAsync() => _userRepository.GetAllAsync();
 
-        public async Task<User> UpdateRoleAsync(Guid userId, RoleType role) {
+        public async Task<User> UpdateRoleAsync(Guid userId, RoleType role, RoleType actorRole) {
             var user = await _userRepository.GetByIdAsync(userId)
                 ?? throw new KeyNotFoundException("User not found.");
+            if (actorRole != RoleType.SuperAdmin &&
+                (user.Role is not (RoleType.User or RoleType.Playtester) ||
+                 role is not (RoleType.User or RoleType.Playtester)))
+                throw new UnauthorizedAccessException("Admins can only change User and Playtester roles.");
             // Prevent changing the SuperAdmin's role
             if (user.Email.Equals(SuperAdminEmail, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Cannot change the role of the super admin.");

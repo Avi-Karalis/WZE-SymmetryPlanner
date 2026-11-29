@@ -19,7 +19,7 @@ namespace WZE_Symmetry_Planner.Controllers {
             _userService = userService;
         }
 
-        private bool CanSeeTestingUnits => User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+        private bool CanSeeTestingUnits => User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Playtester");
 
         private Guid CurrentUserId =>
             Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

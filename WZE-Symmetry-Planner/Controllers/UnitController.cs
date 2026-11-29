@@ -15,7 +15,7 @@ namespace WZE_Symmetry_Planner.Controllers {
             _service = service;
         }
 
-        private bool CanSeeTestingUnits => User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+        private bool CanSeeTestingUnits => User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Playtester");
 
         [HttpGet]
         public async Task<IActionResult> GetAll() => Ok(await _service.GetAllFullAsync(CanSeeTestingUnits));

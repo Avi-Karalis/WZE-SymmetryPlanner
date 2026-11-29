@@ -34,10 +34,10 @@ namespace WZE_Symmetry_Planner.Controllers {
             return Ok(restored);
         }
 
-        // ── User Management (SuperAdmin only) ────────────────────────────
+        // ── User Management ──────────────────────────────────────────────
 
         [HttpGet("users")]
-        [Authorize(Roles = "SuperAdmin")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> GetAllUsers() {
             var users = await _userService.GetAllAsync();
             var result = users.Select(u => new {
@@ -55,13 +55,14 @@ namespace WZE_Symmetry_Planner.Controllers {
         public record UpdateRoleRequest(string Role);
 
         [HttpPatch("users/{id}/role")]
-        [Authorize(Roles = "SuperAdmin")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> UpdateUserRole(Guid id, [FromBody] UpdateRoleRequest request) {
-            if (!Enum.TryParse<RoleType>(request.Role, ignoreCase: true, out var roleType))
-                return BadRequest(new { message = $"Invalid role '{request.Role}'. Valid values: User, Admin, SuperAdmin." });
+            if (request is null || !Enum.TryParse<RoleType>(request.Role, ignoreCase: true, out var roleType) || !Enum.IsDefined(roleType))
+                return BadRequest(new { message = $"Invalid role '{request?.Role}'. Valid values: User, Playtester, Admin, SuperAdmin." });
 
             try {
-                var updated = await _userService.UpdateRoleAsync(id, roleType);
+                var actorRole = User.IsInRole("SuperAdmin") ? RoleType.SuperAdmin : RoleType.Admin;
+                var updated = await _userService.UpdateRoleAsync(id, roleType, actorRole);
                 return Ok(new {
                     id = updated.Id,
                     name = updated.Name,
@@ -69,6 +70,8 @@ namespace WZE_Symmetry_Planner.Controllers {
                     role = updated.Role.ToString()
                 });
             } catch (InvalidOperationException ex) {
+                return Forbid();
+            } catch (UnauthorizedAccessException) {
                 return Forbid();
             } catch (KeyNotFoundException) {
                 return NotFound();

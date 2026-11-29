@@ -8,6 +8,7 @@ namespace Domain.Entities {
     public enum RoleType : byte {
         User = 0,
         Admin = 1,
-        SuperAdmin = 2
+        SuperAdmin = 2,
+        Playtester = 3
     }
 }

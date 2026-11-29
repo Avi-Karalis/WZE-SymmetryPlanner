@@ -12,7 +12,7 @@
                 Deleted Lists
             </button>
             <button
-                v-if="isSuperAdmin"
+                v-if="isAdmin"
                 class="admin-tab px-4 py-2 text-sm font-medium transition-colors"
                 :class="{ 'is-active': tab === 'users', 'border-b-2 border-blue-500 text-blue-500': tab === 'users', 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300': tab !== 'users' }"
                 @click="switchToUsers"
@@ -51,8 +51,11 @@
             <p v-else-if="!loading" class="text-gray-400">No deleted force lists.</p>
         </div>
 
-        <!-- Users tab (SuperAdmin only) -->
-        <div v-if="tab === 'users' && isSuperAdmin">
+        <!-- Users tab -->
+        <div v-if="tab === 'users' && isAdmin">
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                Role changes take effect after the user signs in again.
+            </p>
             <div v-if="users.length" class="grid gap-3">
                 <div
                     v-for="u in users"
@@ -77,12 +80,13 @@
                         </span>
                         <select
                             :value="u.role"
-                            :disabled="u.role === 'SuperAdmin'"
+                            :disabled="u.role === 'SuperAdmin' || (!isSuperAdmin && u.role === 'Admin')"
                             class="text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed"
                             @change="changeRole(u.id, $event.target.value)"
                         >
                             <option value="User">User</option>
-                            <option value="Admin">Admin</option>
+                            <option value="Playtester">Playtester</option>
+                            <option value="Admin" :disabled="!isSuperAdmin">Admin</option>
                             <option value="SuperAdmin" disabled>SuperAdmin</option>
                         </select>
                     </div>
@@ -96,7 +100,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 
-const { isSuperAdmin } = useAuth()
+const { isAdmin, isSuperAdmin } = useAuth()
 const { deletedLists, users, loading, error, fetchDeletedLists, restoreForceList, fetchUsers, updateUserRole } = useAdmin()
 
 const tab = ref('deleted')

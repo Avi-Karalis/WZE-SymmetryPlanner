@@ -19,7 +19,7 @@ export function useAuth() {
     const isLoggedIn = computed(() => !!token.value)
     const isAdmin = computed(() => ['Admin', 'SuperAdmin'].includes(user.value?.role))
     const isSuperAdmin = computed(() => user.value?.role === 'SuperAdmin')
-
+    const isPlaytester = computed(() => user.value?.role === 'Playtester')
     async function login(googleIdToken) {
         const { data } = await $axios.post('/auth/google-login', { idToken: googleIdToken })
         token.value = data.token
@@ -45,5 +45,5 @@ export function useAuth() {
         return token.value
     }
 
-    return { token, user, isLoggedIn, isAdmin, isSuperAdmin, login, logout, getToken }
+    return { token, user, isLoggedIn, isAdmin, isSuperAdmin, isPlaytester, login, logout, getToken }
 }

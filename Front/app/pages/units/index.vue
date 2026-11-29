@@ -19,7 +19,7 @@
                 <div class="flex items-start justify-between gap-2 mb-2">
                     <div>
                         <NuxtLink :to="`/units/${u.id}`" class="text-blue-400 hover:underline font-semibold text-sm">{{ u.faction }} {{ u.unitType }}</NuxtLink>
-                        <span v-if="isAdmin && u.status === 1" class="ml-2 text-xs text-amber-600 dark:text-amber-400">Testing</span>
+                        <span v-if="isAdmin || isPlaytester && u.status === 1" class="ml-2 text-xs text-amber-600 dark:text-amber-400">Testing</span>
                         <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ u.designation?.join(', ') }}</div>
                     </div>
                     <div class="flex gap-1 shrink-0">
@@ -80,7 +80,7 @@
                         <td class="px-3 py-2 text-center">{{ u.ld }}</td>
                         <td class="px-3 py-2 text-xs text-gray-600 dark:text-gray-300">{{ u.weapons?.map(w => w.name).join(', ') || '—' }}</td>
                         <td class="px-3 py-2 text-center">
-                            <RowActions v-if="isAdmin" @edit="startEdit(u)" @delete="confirmDelete(u)" />
+                            <RowActions v-if="isAdmin || isPlaytester" @edit="startEdit(u)" @delete="confirmDelete(u)" />
                         </td>
                     </tr>
                 </tbody>
@@ -160,7 +160,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 
-const { isAdmin } = useAuth()
+const { isAdmin, isPlaytester } = useAuth()
 const { units, loading, error, fetchAll, create, update, remove } = useUnits()
 const { weapons: allWeapons, fetchAll: fetchWeapons } = useWeapons()
 const { abilities: allUnitAbilities, fetchAll: fetchUnitAbilities } = useUnitSpecialAbilities()

@@ -46,7 +46,7 @@ watch(() => route.path, () => { menuOpen.value = false });
               'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300': user.role === 'SuperAdmin',
               'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300': user.role === 'Admin',
               'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400': user.role === 'User',
-              'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-purple-400': user.role === 'Playtester'
+              'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300': user.role === 'Playtester'
             }"
           >{{ user.role }}</span>
           <button @click="logout" class="hidden sm:inline text-sm text-red-500 hover:text-red-400 transition-colors">Logout</button>

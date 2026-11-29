@@ -15,12 +15,14 @@ namespace WebAPI.Controllers {
             _service = service;
         }
 
+        private bool CanSeeTesting => User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Playtester");
+
         [HttpGet]
-        public async Task<IActionResult> GetAll() => Ok(await _service.GetAllAsync());
+        public async Task<IActionResult> GetAll() => Ok(await _service.GetAllVisibleAsync(CanSeeTesting));
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(Guid id) {
-            var ability = await _service.GetByIdAsync(id);
+            var ability = await _service.GetVisibleByIdAsync(id, CanSeeTesting);
             if (ability == null) return NotFound();
             return Ok(ability);
         }

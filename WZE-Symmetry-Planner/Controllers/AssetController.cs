@@ -13,14 +13,16 @@ namespace WZE_Symmetry_Planner.Controllers {
             _assetService = assetService;            
         }
 
+        private bool CanSeeTesting => User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Playtester");
+
         [HttpGet]
-        public async Task<IActionResult> GetAll() => Ok(await _assetService.GetAllAsync());
+        public async Task<IActionResult> GetAll() => Ok(await _assetService.GetAllVisibleAsync(CanSeeTesting));
         [HttpGet("assets/byfaction")]
-        public async Task<IActionResult> GetAllByFaction(string faction)  => Ok(await _assetService.GetAllByFactionAsync(faction));
+        public async Task<IActionResult> GetAllByFaction(string faction)  => Ok(await _assetService.GetAllByFactionAsync(faction, CanSeeTesting));
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(Guid id) {
-            AssetReadDTO unit = await _assetService.GetByIdAsync(id);
+            AssetReadDTO? unit = await _assetService.GetVisibleByIdAsync(id, CanSeeTesting);
             if (unit == null) return NotFound();
             return Ok(unit);
         }

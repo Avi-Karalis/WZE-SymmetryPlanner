@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace Application.DTOs {
@@ -9,12 +10,15 @@ namespace Application.DTOs {
         public string Name { get; set; }
         public sbyte DpCost { get; set; }
         public string Description { get; set; } = string.Empty;
+        public sbyte Status { get; set; }
     }
     public class AssetCreateDTO {
         public string Faction { get; set; }
         public string Name { get; set; }
         public sbyte DpCost { get; set; }
         public string Description { get; set; } = string.Empty;
+        [Range(0, 1)]
+        public sbyte Status { get; set; } = 0;
     }
 
     public class AssetUpdateDTO : AssetCreateDTO {

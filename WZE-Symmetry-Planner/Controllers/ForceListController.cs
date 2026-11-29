@@ -47,7 +47,7 @@ namespace WZE_Symmetry_Planner.Controllers {
 
         [HttpGet("assets/{faction}")]
         public async Task<IActionResult> GetAssets(string faction) {
-            return Ok(await _service.GetAssetsForFactionAsync(faction));
+            return Ok(await _service.GetAssetsForFactionAsync(faction, CanSeeTestingUnits));
         }
         [HttpPost("create")]
         public async Task<IActionResult> Create([FromBody] ForceListCreateDto dto) {
@@ -105,7 +105,7 @@ namespace WZE_Symmetry_Planner.Controllers {
         public async Task<IActionResult> AddAsset(Guid id, Guid assetId) {
             var ownershipResult = await CheckOwnership(id);
             if (ownershipResult != null) return ownershipResult;
-            await _service.AddAsset(id, assetId);
+            await _service.AddAsset(id, assetId, CanSeeTestingUnits);
             return NoContent();
         }
 

@@ -6,6 +6,8 @@ using System.Text;
 
 namespace Application.Interfaces{
     public interface IAssetService : IGenericService<Asset, AssetReadDTO, AssetCreateDTO, AssetUpdateDTO>{
-        Task<IEnumerable<AssetReadDTO>> GetAllByFactionAsync(string faction);
+        Task<IEnumerable<AssetReadDTO>> GetAllVisibleAsync(bool includeTesting);
+        Task<AssetReadDTO?> GetVisibleByIdAsync(Guid id, bool includeTesting);
+        Task<IEnumerable<AssetReadDTO>> GetAllByFactionAsync(string faction, bool includeTesting);
     }
 }

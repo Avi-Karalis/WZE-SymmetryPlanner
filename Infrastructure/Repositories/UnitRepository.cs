@@ -14,11 +14,11 @@ namespace Infrastructure.Repositories {
 
         public async Task<Unit> GetFullByIdAsync(Guid id, bool includeTesting = false) {
             return await _context.Units
-                .Include(u => u.UnitUnitSpecialAbilities)
+                .Include(u => u.UnitUnitSpecialAbilities!.Where(link => link.UnitSpecialAbility.Status == 0 || (includeTesting && link.UnitSpecialAbility.Status == 1)))
                     .ThenInclude(uusa => uusa.UnitSpecialAbility)
-                .Include(u => u.UnitWeapon)
+                .Include(u => u.UnitWeapon!.Where(link => link.Weapon.Status == 0 || (includeTesting && link.Weapon.Status == 1)))
                     .ThenInclude(uw => uw.Weapon)
-                        .ThenInclude(w => w.WeaponWeaponSpecialAbility)
+                        .ThenInclude(w => w.WeaponWeaponSpecialAbility!.Where(link => link.WeaponSpecialAbility.Status == 0 || (includeTesting && link.WeaponSpecialAbility.Status == 1)))
                             .ThenInclude(wwsa => wwsa.WeaponSpecialAbility)
                 .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null && (u.Status == 0 || (includeTesting && u.Status == 1)))
                 ?? throw new KeyNotFoundException($"Unit {id} not found");
@@ -26,11 +26,11 @@ namespace Infrastructure.Repositories {
         public async Task<IEnumerable<Unit>> GetAllByFactionAsync(string faction, bool includeTesting = false) {
             return await _context.Units
                 .Where(u => u.DeletedAt == null && (u.Status == 0 || (includeTesting && u.Status == 1)) && u.Faction == faction)
-                .Include(u => u.UnitUnitSpecialAbilities)
+                .Include(u => u.UnitUnitSpecialAbilities!.Where(link => link.UnitSpecialAbility.Status == 0 || (includeTesting && link.UnitSpecialAbility.Status == 1)))
                     .ThenInclude(uusa => uusa.UnitSpecialAbility)
-                .Include(u => u.UnitWeapon)
+                .Include(u => u.UnitWeapon!.Where(link => link.Weapon.Status == 0 || (includeTesting && link.Weapon.Status == 1)))
                     .ThenInclude(uw => uw.Weapon)
-                        .ThenInclude(w => w.WeaponWeaponSpecialAbility)
+                        .ThenInclude(w => w.WeaponWeaponSpecialAbility!.Where(link => link.WeaponSpecialAbility.Status == 0 || (includeTesting && link.WeaponSpecialAbility.Status == 1)))
                             .ThenInclude(wwsa => wwsa.WeaponSpecialAbility)
                 .ToListAsync();
         }
@@ -40,11 +40,11 @@ namespace Infrastructure.Repositories {
             // allegianceType 1 = Darkness: Dark Cult designation
             var units = await _context.Units
                 .Where(u => u.DeletedAt == null && (u.Status == 0 || (includeTesting && u.Status == 1)))
-                .Include(u => u.UnitUnitSpecialAbilities)
+                .Include(u => u.UnitUnitSpecialAbilities!.Where(link => link.UnitSpecialAbility.Status == 0 || (includeTesting && link.UnitSpecialAbility.Status == 1)))
                     .ThenInclude(uusa => uusa.UnitSpecialAbility)
-                .Include(u => u.UnitWeapon)
+                .Include(u => u.UnitWeapon!.Where(link => link.Weapon.Status == 0 || (includeTesting && link.Weapon.Status == 1)))
                     .ThenInclude(uw => uw.Weapon)
-                        .ThenInclude(w => w.WeaponWeaponSpecialAbility)
+                        .ThenInclude(w => w.WeaponWeaponSpecialAbility!.Where(link => link.WeaponSpecialAbility.Status == 0 || (includeTesting && link.WeaponSpecialAbility.Status == 1)))
                             .ThenInclude(wwsa => wwsa.WeaponSpecialAbility)
                 .ToListAsync();
 
@@ -56,11 +56,11 @@ namespace Infrastructure.Repositories {
         public async Task<IEnumerable<Unit>> GetAllFullAsync(bool includeTesting = false) {
             return await _context.Units
                 .Where(u => u.DeletedAt == null && (u.Status == 0 || (includeTesting && u.Status == 1)))
-                .Include(u => u.UnitUnitSpecialAbilities)
+                .Include(u => u.UnitUnitSpecialAbilities!.Where(link => link.UnitSpecialAbility.Status == 0 || (includeTesting && link.UnitSpecialAbility.Status == 1)))
                     .ThenInclude(uusa => uusa.UnitSpecialAbility)
-                .Include(u => u.UnitWeapon)
+                .Include(u => u.UnitWeapon!.Where(link => link.Weapon.Status == 0 || (includeTesting && link.Weapon.Status == 1)))
                     .ThenInclude(uw => uw.Weapon)
-                        .ThenInclude(w => w.WeaponWeaponSpecialAbility)
+                        .ThenInclude(w => w.WeaponWeaponSpecialAbility!.Where(link => link.WeaponSpecialAbility.Status == 0 || (includeTesting && link.WeaponSpecialAbility.Status == 1)))
                             .ThenInclude(wwsa => wwsa.WeaponSpecialAbility)
                 .ToListAsync();
         }

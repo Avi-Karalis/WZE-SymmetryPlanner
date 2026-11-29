@@ -13,8 +13,8 @@ namespace Application.Interfaces {
         Task RemoveUnitAsync(Guid forceListId, Guid unitId);
         Task<ForceListReadDto> GetByIdAsync(Guid id);
         Task<(bool isValid, List<string> errors)> ValidateAsync(Guid forceListId);
-        Task<List<AssetReadDTO>> GetAssetsForFactionAsync(string faction);
-        Task AddAsset(Guid forceListId, Guid assetId);
+        Task<List<AssetReadDTO>> GetAssetsForFactionAsync(string faction, bool includeTesting = false);
+        Task AddAsset(Guid forceListId, Guid assetId, bool includeTesting = false);
         Task RemoveAsset(Guid forceListId, Guid assetId);
         Task<ForceListSyncResultDto> SyncAsync(ForceListSyncDto dto, Guid userId, bool includeTesting = false);
     }

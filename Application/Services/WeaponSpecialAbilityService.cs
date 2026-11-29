@@ -13,7 +13,13 @@ namespace Application.Services {
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<WeaponSpecialAbilityReadDto>> GetByNameAsync(string name) =>
-            _mapper.Map<IEnumerable< WeaponSpecialAbilityReadDto>>(await _repository.GetByNameAsync(name));
+        public async Task<IEnumerable<WeaponSpecialAbilityReadDto>> GetAllVisibleAsync(bool includeTesting) =>
+            _mapper.Map<IEnumerable<WeaponSpecialAbilityReadDto>>(await _repository.GetAllVisibleAsync(includeTesting));
+
+        public async Task<WeaponSpecialAbilityReadDto?> GetVisibleByIdAsync(Guid id, bool includeTesting) =>
+            _mapper.Map<WeaponSpecialAbilityReadDto?>(await _repository.GetVisibleByIdAsync(id, includeTesting));
+
+        public async Task<IEnumerable<WeaponSpecialAbilityReadDto>> GetByNameAsync(string name, bool includeTesting) =>
+            _mapper.Map<IEnumerable<WeaponSpecialAbilityReadDto>>(await _repository.GetByNameAsync(name, includeTesting));
     }
 }

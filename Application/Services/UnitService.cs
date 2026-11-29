@@ -111,6 +111,7 @@ namespace Application.Services {
             unit.PW = dto.PW;
             unit.LD = dto.LD;
             unit.Base = dto.Base;
+            unit.Status = dto.Status;
             unit.FactionAvailabilities = dto.FactionAvailabilities?.ToList();
             unit.UpdatedAt = DateTime.UtcNow;
 

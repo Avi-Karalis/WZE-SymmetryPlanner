@@ -10,9 +10,18 @@ namespace Infrastructure.Repositories {
             _context = context;
         }
 
-        public async Task<IEnumerable<WeaponSpecialAbility>> GetByNameAsync(string name) =>
+        public async Task<IEnumerable<WeaponSpecialAbility>> GetAllVisibleAsync(bool includeTesting) =>
             await _context.WeaponSpecialAbilities
-                .Where(w => w.Name.Contains(name) && w.DeletedAt == null)
+                .Where(w => w.DeletedAt == null && (w.Status == 0 || (includeTesting && w.Status == 1)))
+                .ToListAsync();
+
+        public async Task<WeaponSpecialAbility?> GetVisibleByIdAsync(Guid id, bool includeTesting) =>
+            await _context.WeaponSpecialAbilities
+                .FirstOrDefaultAsync(w => w.Id == id && w.DeletedAt == null && (w.Status == 0 || (includeTesting && w.Status == 1)));
+
+        public async Task<IEnumerable<WeaponSpecialAbility>> GetByNameAsync(string name, bool includeTesting) =>
+            await _context.WeaponSpecialAbilities
+                .Where(w => w.Name.Contains(name) && w.DeletedAt == null && (w.Status == 0 || (includeTesting && w.Status == 1)))
                 .ToListAsync();
 
         public async Task<WeaponSpecialAbility?> GetByIdAsync(Guid id) =>

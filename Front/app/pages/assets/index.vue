@@ -19,7 +19,10 @@
             >
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <div class="font-semibold text-gray-800 dark:text-gray-100">{{ a.name }}</div>
+                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                            {{ a.name }}
+                            <TestingBadge :status="a.status" />
+                        </div>
                         <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ a.faction }}</div>
                         <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">{{ a.description }}</div>
                     </div>
@@ -52,7 +55,12 @@
                         :key="a.id"
                         class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"
                     >
-                        <td class="px-3 py-2 font-medium">{{ a.name }}</td>
+                        <td class="px-3 py-2 font-medium">
+                            <span class="inline-flex items-center gap-2">
+                                {{ a.name }}
+                                <TestingBadge :status="a.status" />
+                            </span>
+                        </td>
                         <td class="px-3 py-2 text-gray-600 dark:text-gray-300">{{ a.faction }}</td>
                         <td class="px-3 py-2 text-center">{{ a.dpCost }}</td>
                         <td class="px-3 py-2 text-xs text-gray-600 dark:text-gray-300 max-w-xs truncate">{{ a.description }}</td>
@@ -83,6 +91,12 @@
                     </FormField>
                     <FormField label="Name" :required="true">
                         <input v-model="form.name" class="field-input" required />
+                    </FormField>
+                    <FormField label="Status" :required="true">
+                        <select v-model.number="form.status" class="field-input" required>
+                            <option :value="0">Public</option>
+                            <option :value="1">Testing</option>
+                        </select>
                     </FormField>
                     <FormField label="DP Cost" :required="true">
                         <input v-model.number="form.dpCost" type="number" class="field-input" required />
@@ -138,7 +152,7 @@ const filteredAssets = computed(() => {
     )
 })
 
-const emptyForm = () => ({ faction: '', name: '', dpCost: 0, description: '' })
+const emptyForm = () => ({ faction: '', name: '', dpCost: 0, description: '', status: 0 })
 const form = ref(emptyForm())
 
 const availableFormFactions = computed(() => {
@@ -171,7 +185,7 @@ function startCreate() {
 function startEdit(a) {
     isCreating.value = false
     editTarget.value = a
-    form.value = { faction: a.faction, name: a.name, dpCost: a.dpCost, description: a.description ?? '' }
+    form.value = { faction: a.faction, name: a.name, dpCost: a.dpCost, description: a.description ?? '', status: a.status ?? 0 }
 }
 
 function closeModal() {

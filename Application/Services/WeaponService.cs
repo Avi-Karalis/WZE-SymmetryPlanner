@@ -45,11 +45,13 @@ namespace Application.Services {
             return _mapper.Map<WeaponReadDto>(await _weaponRepository.CreateAsync(_mapper.Map<Weapon>(weaponCreateDto)));
         }
 
-        public async Task<WeaponReadDto> GetFullByIdAsync(Guid id) =>  _mapper.Map<WeaponReadDto>(await _weaponRepository.GetFullByIdAsync(id));
+        public async Task<WeaponReadDto?> GetFullByIdAsync(Guid id, bool includeTesting) =>
+            _mapper.Map<WeaponReadDto?>(await _weaponRepository.GetFullByIdAsync(id, includeTesting));
         
 
 
-        public async Task<IEnumerable<WeaponReadDto>> GetAllFullAsync() => _mapper.Map<IEnumerable<WeaponReadDto>>(await _weaponRepository.GetAllFullAsync());
+        public async Task<IEnumerable<WeaponReadDto>> GetAllFullAsync(bool includeTesting) =>
+            _mapper.Map<IEnumerable<WeaponReadDto>>(await _weaponRepository.GetAllFullAsync(includeTesting));
         
     }
 }

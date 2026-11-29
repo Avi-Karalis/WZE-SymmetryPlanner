@@ -18,12 +18,14 @@ namespace Application.Services {
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<AssetReadDTO>> GetAllByFactionAsync(string faction) {
-            var assets = await _assetRepository.GetAllByFactionAsync(faction);
+        public async Task<IEnumerable<AssetReadDTO>> GetAllVisibleAsync(bool includeTesting) =>
+            _mapper.Map<IEnumerable<AssetReadDTO>>(await _assetRepository.GetAllVisibleAsync(includeTesting));
 
-            return _mapper.Map<IEnumerable<AssetReadDTO>>(assets);
-        }
+        public async Task<AssetReadDTO?> GetVisibleByIdAsync(Guid id, bool includeTesting) =>
+            _mapper.Map<AssetReadDTO?>(await _assetRepository.GetVisibleByIdAsync(id, includeTesting));
 
+        public async Task<IEnumerable<AssetReadDTO>> GetAllByFactionAsync(string faction, bool includeTesting) =>
+            _mapper.Map<IEnumerable<AssetReadDTO>>(await _assetRepository.GetAllByFactionAsync(faction, includeTesting));
 
     }
 }

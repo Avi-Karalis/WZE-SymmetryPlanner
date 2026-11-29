@@ -1,9 +1,10 @@
-﻿
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs;
 public class WeaponReadDto {
     public Guid Id { get; set; }
     public string Name { get; set; }
+    public sbyte Status { get; set; }
     public sbyte? CCMod { get; set; }
     public sbyte? CCDam { get; set; }
     public sbyte? ShortRange { get; set; }
@@ -24,6 +25,8 @@ public class WeaponReadDto {
 
 public class WeaponCreateDto {
     public string Name { get; set; }
+    [Range(0, 1)]
+    public sbyte Status { get; set; } = 0;
     public sbyte? CCMod { get; set; }
     public sbyte? CCDam { get; set; }
     public sbyte? ShortRange { get; set; }

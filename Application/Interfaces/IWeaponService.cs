@@ -2,7 +2,7 @@
 using Application.DTOs;
 namespace Application.Interfaces {
     public interface IWeaponService : IGenericService<Weapon, WeaponReadDto, WeaponCreateDto, WeaponUpdateDto>{
-        Task<WeaponReadDto> GetFullByIdAsync(Guid id);
-        Task<IEnumerable<WeaponReadDto>> GetAllFullAsync();
+        Task<WeaponReadDto?> GetFullByIdAsync(Guid id, bool includeTesting);
+        Task<IEnumerable<WeaponReadDto>> GetAllFullAsync(bool includeTesting);
     }
 }

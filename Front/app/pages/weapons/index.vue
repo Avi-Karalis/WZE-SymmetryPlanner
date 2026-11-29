@@ -13,7 +13,10 @@
                 class="bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg p-3"
             >
                 <div class="flex items-start justify-between gap-2 mb-2">
-                    <NuxtLink :to="`/weapons/${w.id}`" class="text-blue-400 hover:underline font-semibold text-sm">{{ w.name }}</NuxtLink>
+                    <div class="flex items-center gap-2">
+                        <NuxtLink :to="`/weapons/${w.id}`" class="text-blue-400 hover:underline font-semibold text-sm">{{ w.name }}</NuxtLink>
+                        <TestingBadge :status="w.status" />
+                    </div>
                     <div class="flex gap-1 shrink-0">
                         <button v-if="isAdmin" class="btn-sm btn-secondary" @click="startEdit(w)">Edit</button>
                         <button v-if="isAdmin" class="btn-sm btn-danger" @click="confirmDelete(w)">Del</button>
@@ -67,7 +70,10 @@
                 <tbody>
                     <tr v-for="w in weapons" :key="w.id" class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
                         <td class="px-3 py-2 font-medium">
-                            <NuxtLink :to="`/weapons/${w.id}`" class="text-blue-400 hover:underline">{{ w.name }}</NuxtLink>
+                            <span class="inline-flex items-center gap-2">
+                                <NuxtLink :to="`/weapons/${w.id}`" class="text-blue-400 hover:underline">{{ w.name }}</NuxtLink>
+                                <TestingBadge :status="w.status" />
+                            </span>
                         </td>
                         <td class="px-3 py-2 text-center">{{ w.ccMod ?? '—' }}</td>
                         <td class="px-3 py-2 text-center">{{ w.ccDam ?? '—' }}</td>
@@ -100,6 +106,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormField label="Name" :required="true" class="sm:col-span-2">
                         <input v-model="form.name" class="field-input" required />
+                    </FormField>
+                    <FormField label="Status" :required="true">
+                        <select v-model.number="form.status" class="field-input" required>
+                            <option :value="0">Public</option>
+                            <option :value="1">Testing</option>
+                        </select>
                     </FormField>
                     <FormField label="CC Mod"><input v-model.number="form.ccMod" type="number" class="field-input" /></FormField>
                     <FormField label="CC Dam"><input v-model.number="form.ccDam" type="number" class="field-input" /></FormField>
@@ -158,6 +170,7 @@ const saving = ref(false)
 
 const emptyForm = () => ({
     name: '',
+    status: 0,
     ccMod: null,
     ccDam: null,
     shortRange: null,
@@ -181,6 +194,7 @@ function startEdit(w) {
     editTarget.value = w
     form.value = {
         name: w.name,
+        status: w.status ?? 0,
         ccMod: w.ccMod,
         ccDam: w.ccDam,
         shortRange: w.shortRange,

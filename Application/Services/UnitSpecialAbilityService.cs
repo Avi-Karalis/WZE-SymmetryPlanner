@@ -13,5 +13,11 @@ namespace Application.Services {
             _mapper = mapper;
         }
 
+        public async Task<IEnumerable<UnitSpecialAbilityReadDto>> GetAllVisibleAsync(bool includeTesting) =>
+            _mapper.Map<IEnumerable<UnitSpecialAbilityReadDto>>(await _repository.GetAllVisibleAsync(includeTesting));
+
+        public async Task<UnitSpecialAbilityReadDto?> GetVisibleByIdAsync(Guid id, bool includeTesting) =>
+            _mapper.Map<UnitSpecialAbilityReadDto?>(await _repository.GetVisibleByIdAsync(id, includeTesting));
+
     }
 }

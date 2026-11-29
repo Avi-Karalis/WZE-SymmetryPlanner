@@ -49,9 +49,9 @@ namespace Application.Services
         public Task<List<Unit>> GetUnitsForFactionAsync(string faction, bool includeTesting = false)
             => _unitService.GetUnitsByFactionAsync(faction, includeTesting);
 
-        public async Task<List<AssetReadDTO>> GetAssetsForFactionAsync(string faction)
+        public async Task<List<AssetReadDTO>> GetAssetsForFactionAsync(string faction, bool includeTesting = false)
         {
-            IEnumerable<AssetReadDTO> assets = await _assetService.GetAllByFactionAsync(faction);
+            IEnumerable<AssetReadDTO> assets = await _assetService.GetAllByFactionAsync(faction, includeTesting);
             return assets?.ToList() ?? new List<AssetReadDTO>();
         }
         public async Task<Guid> CreateForceListAsync(ForceListCreateDto dto)
@@ -104,7 +104,7 @@ namespace Application.Services
             foreach (Guid assetId in dto.AssetIds)
             {
                 Asset? asset = await _assetService.GetEntityByIdAsync(assetId);
-                if (asset is null || asset.Status != 0)
+                if (asset is null || (asset.Status != 0 && !(includeTesting && asset.Status == 1)))
                     throw new ForceListSyncConflictException("A selected asset is no longer available.");
                 assets.Add(asset);
             }
@@ -216,10 +216,12 @@ namespace Application.Services
             await _forceListRepository.SaveAsync();
         }
 
-        public async Task AddAsset(Guid forceListId, Guid assetId)
+        public async Task AddAsset(Guid forceListId, Guid assetId, bool includeTesting = false)
         {
             var forceList = await _forceListRepository.GetByIdWithUnitsAsync(forceListId);
             var asset = await _assetService.GetEntityByIdAsync(assetId);
+            if (asset is null || (asset.Status != 0 && !(includeTesting && asset.Status == 1)))
+                throw new KeyNotFoundException($"Asset {assetId} not found or unavailable.");
             forceList.ForceListAssets.Add(new ForceListAsset
             {
                 ForceListId = forceListId,

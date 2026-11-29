@@ -14,7 +14,10 @@
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <div class="font-semibold text-gray-800 dark:text-gray-100">{{ a.name }}</div>
+                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                            {{ a.name }}
+                            <TestingBadge :status="a.status" />
+                        </div>
                         <div v-if="a.valueX || a.valueY" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             <span v-if="a.valueX">X: {{ a.valueX }}</span>
                             <span v-if="a.valueX && a.valueY"> · </span>
@@ -44,7 +47,12 @@
             </thead>
             <tbody>
                 <tr v-for="a in abilities" :key="a.id" class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
-                    <td class="px-3 py-2 font-medium">{{ a.name }}</td>
+                    <td class="px-3 py-2 font-medium">
+                        <span class="inline-flex items-center gap-2">
+                            {{ a.name }}
+                            <TestingBadge :status="a.status" />
+                        </span>
+                    </td>
                     <td class="px-3 py-2 text-gray-600 dark:text-gray-300">{{ a.valueX ?? '—' }}</td>
                     <td class="px-3 py-2 text-gray-600 dark:text-gray-300">{{ a.valueY ?? '—' }}</td>
                     <td class="px-3 py-2 text-gray-600 dark:text-gray-300 text-xs max-w-xs truncate" :title="a.description">{{ a.description }}</td>
@@ -66,6 +74,12 @@
             <form @submit.prevent="saveAbility" class="flex flex-col gap-3">
                 <FormField label="Name" :required="true">
                     <input v-model="form.name" class="field-input" required />
+                </FormField>
+                <FormField label="Status" :required="true">
+                    <select v-model.number="form.status" class="field-input" required>
+                        <option :value="0">Public</option>
+                        <option :value="1">Testing</option>
+                    </select>
                 </FormField>
                 <FormField label="Value X">
                     <input v-model="form.valueX" class="field-input" />
@@ -104,14 +118,14 @@ const editTarget = ref(null)
 const deleteTarget = ref(null)
 const saving = ref(false)
 
-const emptyForm = () => ({ name: '', valueX: '', valueY: '', description: '' })
+const emptyForm = () => ({ name: '', valueX: '', valueY: '', description: '', status: 0 })
 const form = ref(emptyForm())
 
 onMounted(fetchAll)
 
 function startEdit(a) {
     editTarget.value = a
-    form.value = { name: a.name, valueX: a.valueX ?? '', valueY: a.valueY ?? '', description: a.description }
+    form.value = { name: a.name, valueX: a.valueX ?? '', valueY: a.valueY ?? '', description: a.description, status: a.status ?? 0 }
 }
 
 function closeModal() {

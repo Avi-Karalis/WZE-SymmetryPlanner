@@ -281,6 +281,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<short>("Status")
+                        .HasColumnType("smallint");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -434,6 +437,9 @@ namespace Infrastructure.Migrations
                     b.Property<short?>("ShortRangeMod")
                         .HasColumnType("smallint");
 
+                    b.Property<short>("Status")
+                        .HasColumnType("smallint");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -461,6 +467,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<short>("Status")
+                        .HasColumnType("smallint");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

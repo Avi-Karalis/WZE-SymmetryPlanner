@@ -8,7 +8,7 @@ export default defineNuxtConfig({
 		head: {
 			viewport: "width=device-width, initial-scale=1",
 			meta: [{ name: "theme-color", content: "#030712" }],
-			link: [{ rel: "manifest", href: "/manifest.webmanifest" }],
+			link: [{ rel: "manifest", href: "/manifest.webmanifest" },{ rel: "icon", type: "image/png", href: "/Favicon.png" }],
 		},
 	},
 	colorMode: {

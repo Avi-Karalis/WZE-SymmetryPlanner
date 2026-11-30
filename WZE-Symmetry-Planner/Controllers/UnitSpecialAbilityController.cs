@@ -48,5 +48,14 @@ namespace WebAPI.Controllers {
             var restored = await _service.RestoreAsync(id);
             return Ok(restored);
         }
+
+
+        [HttpPatch("update/{id}")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UnitSpecialAbilityUpdateDto ability)
+        {
+            var updated = await _service.UpdateAsync(id, ability);
+            return Ok(updated);
+        }
     }
 }

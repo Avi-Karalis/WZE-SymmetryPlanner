@@ -577,7 +577,15 @@ function allyBadgeClass(unit) {
 }
 
 const availableUnits = computed(() => {
-	return [...factionUnits.value, ...allyUnits.value]
+    return [...factionUnits.value, ...allyUnits.value].sort((a, b) =>
+        (a.unitType ?? '').localeCompare(b.unitType ?? '', undefined, {
+            sensitivity: 'base',
+            numeric: true,
+        }) || (a.faction ?? '').localeCompare(b.faction ?? '', undefined, {
+            sensitivity: 'base',
+            numeric: true,
+        }),
+    )
 })
 const allFactionAssets = ref([])
 

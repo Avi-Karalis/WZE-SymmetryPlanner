@@ -14,6 +14,7 @@ namespace Infrastructure.Data {
         public DbSet<ForceList> ForceLists { get; set; }
         public DbSet<ForceListUnit> ForceListUnits { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<RefreshSession> RefreshSessions { get; set; }
         public DbSet<Asset> Assets { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -111,6 +112,15 @@ namespace Infrastructure.Data {
             modelBuilder.Entity<User>(entity => {
                 entity.HasIndex(u => u.ProviderUserId).IsUnique();
                 entity.HasIndex(u => u.Email).IsUnique();
+            });
+
+            modelBuilder.Entity<RefreshSession>(entity => {
+                entity.HasIndex(session => session.TokenHash).IsUnique();
+                entity.Property(session => session.TokenHash).HasMaxLength(64).IsRequired();
+                entity.HasOne<User>()
+                    .WithMany()
+                    .HasForeignKey(session => session.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
   
 

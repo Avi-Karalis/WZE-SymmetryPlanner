@@ -195,13 +195,19 @@ function abilityLabel(a) {
 }
 
 const filteredUnits = computed(() => {
-    if (!filterText.value) return units.value
     const q = filterText.value.toLowerCase()
-    return units.value.filter(u =>
-        u.faction?.toLowerCase().includes(q) ||
-        u.unitType?.toLowerCase().includes(q) ||
-        u.designation?.some(d => d.toLowerCase().includes(q))
-    )
+    return [...(units.value ?? [])]
+        .filter(u => !q ||
+            u.faction?.toLowerCase().includes(q) ||
+            u.unitType?.toLowerCase().includes(q) ||
+            u.designation?.some(d => d.toLowerCase().includes(q))
+        )
+        .sort((a, b) =>
+            `${a.faction ?? ''} ${a.unitType ?? ''}`.localeCompare(`${b.faction ?? ''} ${b.unitType ?? ''}`, undefined, {
+                sensitivity: 'base',
+                numeric: true,
+            }),
+        )
 })
 
 const emptyForm = () => ({

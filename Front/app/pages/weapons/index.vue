@@ -7,9 +7,9 @@
         <LoadingError :loading="loading" :error="error" />
 
         <!-- Mobile card view -->
-        <div v-if="weapons.length" class="md:hidden flex flex-col gap-3">
+        <div v-if="sortedWeapons.length" class="md:hidden flex flex-col gap-3">
             <div
-                v-for="w in weapons" :key="w.id"
+                v-for="w in sortedWeapons" :key="w.id"
                 class="bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg p-3"
             >
                 <div class="flex items-start justify-between gap-2 mb-2">
@@ -49,7 +49,7 @@
         </div>
 
         <!-- Desktop table -->
-        <div v-if="weapons.length" class="hidden md:block overflow-x-auto">
+        <div v-if="sortedWeapons.length" class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="bg-gray-200 dark:bg-gray-700 text-left text-gray-700 dark:text-gray-100">
@@ -68,7 +68,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="w in weapons" :key="w.id" class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <tr v-for="w in sortedWeapons" :key="w.id" class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
                         <td class="px-3 py-2 font-medium">
                             <span class="inline-flex items-center gap-2">
                                 <NuxtLink :to="`/weapons/${w.id}`" class="text-blue-400 hover:underline">{{ w.name }}</NuxtLink>
@@ -132,7 +132,7 @@
                     </div>
                     <FormField label="Special Abilities" class="sm:col-span-2">
                         <div class="border border-gray-300 dark:border-gray-600 rounded p-2 max-h-32 overflow-y-auto">
-                            <label v-for="ability in allAbilities" :key="ability.id" class="flex items-center gap-2 py-1 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 px-1 rounded">
+                            <label v-for="ability in sortedWeaponAbilities" :key="ability.id" class="flex items-center gap-2 py-1 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 px-1 rounded">
                                 <input type="checkbox" :value="ability.id" v-model="form.weaponSpecialAbilityIds" />
                                 <span class="text-sm">{{ ability.name }}</span>
                             </label>
@@ -157,11 +157,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 
 const { isAdmin } = useAuth()
 const { weapons, loading, error, fetchAll, create, update, remove } = useWeapons()
 const { abilities: allAbilities, fetchAll: fetchAbilities } = useWeaponSpecialAbilities()
+
+const sortedWeapons = computed(() =>
+    [...(weapons.value ?? [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }))
+)
+const sortedWeaponAbilities = computed(() =>
+    [...(allAbilities.value ?? [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }))
+)
 
 const showCreate = ref(false)
 const editTarget = ref(null)

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Npgsql;
+using WZE_Symmetry_Planner.Controllers;
 
 
 string? envFile = null;
@@ -56,13 +57,26 @@ string connectionString = new NpgsqlConnectionStringBuilder
 }.ConnectionString;
 builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 
-// JWT config from env (fallback to appsettings)
-string jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? builder.Configuration["Jwt:Secret"]!;
+string jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("JWT_SECRET must be configured.");
+if (Encoding.UTF8.GetByteCount(jwtSecret) < 32 || jwtSecret.StartsWith("CHANGE_ME", StringComparison.Ordinal))
+    throw new InvalidOperationException("JWT_SECRET must be a non-placeholder value of at least 32 bytes.");
 string jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? builder.Configuration["Jwt:Issuer"] ?? "wze-api";
 string jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? builder.Configuration["Jwt:Audience"] ?? "wze-front";
+string googleClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID")
+    ?? Environment.GetEnvironmentVariable("NUXT_PUBLIC_GOOGLE_CLIENT_ID")
+    ?? builder.Configuration["Google:ClientId"]
+    ?? throw new InvalidOperationException("GOOGLE_CLIENT_ID must be configured.");
 builder.Configuration["Jwt:Secret"] = jwtSecret;
 builder.Configuration["Jwt:Issuer"] = jwtIssuer;
 builder.Configuration["Jwt:Audience"] = jwtAudience;
+builder.Configuration["Google:ClientId"] = googleClientId;
+
+var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? "http://localhost:3000")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+if (allowedOrigins.Length == 0)
+    throw new InvalidOperationException("At least one ALLOWED_ORIGINS entry must be configured.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => {
@@ -74,6 +88,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidIssuer = jwtIssuer,
             ValidAudience = jwtAudience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+        };
+        options.Events = new JwtBearerEvents {
+            OnMessageReceived = context => {
+                context.Token = context.Request.Cookies[AuthController.AccessTokenCookieName];
+                return Task.CompletedTask;
+            }
         };
     });
 builder.Services.AddAuthorization();
@@ -92,11 +112,10 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddCors(options => {
     options.AddPolicy("AllowLocalhost", policy => {
-        var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? "http://localhost:3000")
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();
     });
 });
 
@@ -123,6 +142,25 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowLocalhost");
+app.Use(async (context, next) => {
+    var method = context.Request.Method;
+    var isUnsafeMethod = method != HttpMethods.Get
+        && method != HttpMethods.Head
+        && method != HttpMethods.Options
+        && method != HttpMethods.Trace;
+    var usesSessionCookie = context.Request.Cookies.ContainsKey(AuthController.AccessTokenCookieName)
+        || context.Request.Cookies.ContainsKey("wze_refresh_token");
+
+    if (isUnsafeMethod && usesSessionCookie) {
+        var origin = context.Request.Headers["Origin"].ToString();
+        if (!allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase)) {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+    }
+
+    await next();
+});
 app.UseAuthentication();
 app.UseAuthorization();
 

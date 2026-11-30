@@ -7,9 +7,9 @@
         <LoadingError :loading="loading" :error="error" />
 
         <!-- Mobile card view -->
-        <div v-if="abilities.length" class="md:hidden flex flex-col gap-3">
+        <div v-if="sortedAbilities.length" class="md:hidden flex flex-col gap-3">
             <div
-                v-for="a in abilities" :key="a.id"
+                v-for="a in sortedAbilities" :key="a.id"
                 class="bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg p-3"
             >
                 <div class="flex items-start justify-between gap-2">
@@ -34,7 +34,7 @@
         </div>
 
         <!-- Desktop table -->
-        <div v-if="abilities.length" class="hidden md:block overflow-x-auto">
+        <div v-if="sortedAbilities.length" class="hidden md:block overflow-x-auto">
         <table class="w-full text-sm min-w-[480px]">
             <thead>
                 <tr class="bg-gray-200 dark:bg-gray-700 text-left text-gray-700 dark:text-gray-100">
@@ -46,7 +46,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="a in abilities" :key="a.id" class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
+                <tr v-for="a in sortedAbilities" :key="a.id" class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
                     <td class="px-3 py-2 font-medium">
                         <span class="inline-flex items-center gap-2">
                             {{ a.name }}
@@ -108,10 +108,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 
 const { isAdmin } = useAuth()
 const { abilities, loading, error, fetchAll, create, update, remove } = useWeaponSpecialAbilities()
+
+const sortedAbilities = computed(() =>
+    [...(abilities.value ?? [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }))
+)
 
 const showCreate = ref(false)
 const editTarget = ref(null)

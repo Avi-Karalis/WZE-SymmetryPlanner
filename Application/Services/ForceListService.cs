@@ -40,7 +40,7 @@ namespace Application.Services
 
         public async Task<ForceListReadDto> GetByIdAsync(Guid id)
         {
-            var forceList = await _forceListRepository.GetByIdWithUnitsAsync(id);
+            ForceList? forceList = await _forceListRepository.GetByIdWithUnitsAsync(id);
             return _mapper.Map<ForceListReadDto>(forceList);
         }
         public Task<List<string>> GetAvailableFactionsAsync(bool includeTesting = false)

@@ -142,19 +142,26 @@ namespace Domain.Entities {
         }
 
         private int CountAvailableTroopers(Dictionary<string, int> pool, string type, bool allowCenturionLeaders) {
+            string[] allowedTypes = type.Split(',').Select(t => t.Trim()).ToArray();
             int available = type.Equals("Any", StringComparison.OrdinalIgnoreCase)
                 ? pool.Values.Sum()
-                : type.Split(',').Select(t => t.Trim()).Sum(t => pool.TryGetValue(t, out int count) ? count : 0);
+                : pool.Where(entry => allowedTypes.Any(allowedType => UnitTypeMatches(entry.Key, allowedType)))
+                    .Sum(entry => entry.Value);
 
             if (allowCenturionLeaders && (type.Equals("Any", StringComparison.OrdinalIgnoreCase) ||
-                type.Split(',').Any(t => t.Trim().Equals("Centurion", StringComparison.OrdinalIgnoreCase)))) {
-                available += Units.Count(u => u.UnitType.Equals("Centurion", StringComparison.OrdinalIgnoreCase)
+                allowedTypes.Any(allowedType => UnitTypeMatches("Centurion", allowedType)))) {
+                available += Units.Count(u => UnitTypeMatches(u.UnitType, "Centurion")
                     && HasEffectiveDesignation(u, "Leader")
                     && !HasEffectiveDesignation(u, "Trooper"));
             }
 
             return available;
         }
+
+        private bool UnitTypeMatches(string unitType, string type) =>
+            unitType.Equals(type, StringComparison.OrdinalIgnoreCase) ||
+            unitType.StartsWith(type + " ", StringComparison.OrdinalIgnoreCase);
+
         private void ValidateSupportPoints(List<string> errors) {
             int spBudget = Units.Where(u => u.SPCost > 0).Sum(u => (int)u.SPCost); // SP granted by leaders
             int spUsed = Units.Where(u => u.SPCost < 0).Sum(u => -(int)u.SPCost); // SP consumed by support units

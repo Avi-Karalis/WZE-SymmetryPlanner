@@ -287,6 +287,13 @@ export function useForceLists() {
         return list
     }
 
+    const updateMetadata = (id, metadata) => updateLocalList(id, list => {
+        list.name = metadata.name.trim()
+        list.maxDp = Number(metadata.maxDp)
+        list.allegianceType = Number(metadata.allegiance)
+        list.allegiance = list.allegianceType === 1 ? 'Servants of Darkness' : 'Agents of Light'
+    })
+
     async function resolveCatalogItem(type, itemOrId) {
         if (typeof itemOrId === 'object' && itemOrId !== null) return structuredClone(toRaw(itemOrId))
         const userId = currentUserId()
@@ -342,6 +349,6 @@ export function useForceLists() {
         forceLists, loading, error, syncing, pendingCount, syncError,
         fetchAll, getById, getFactions, getUnitsForFaction, getAssetsForFaction,
         preloadCatalog, resolveConflict,
-        create, remove, addUnit, removeUnit, validate, addAsset, removeAsset, syncPending,
+        create, remove, addUnit, removeUnit, validate, addAsset, removeAsset, syncPending, updateMetadata,
     }
 }

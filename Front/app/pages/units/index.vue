@@ -99,6 +99,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormField label="Faction" :required="true"><input v-model="form.faction" class="field-input" required /></FormField>
                     <FormField label="Unit Type" :required="true"><input v-model="form.unitType" class="field-input" required /></FormField>
+                    <FormField label="Unit Status" :required="true">
+                        <select v-model.number="form.status" class="field-input" required>
+                            <option :value="0">Public</option>
+                            <option :value="1">Playtest</option>
+                        </select>
+                    </FormField>
                     <FormField label="Designations (comma-separated)" :required="true" class="sm:col-span-2">
                         <input v-model="designationInput" class="field-input" placeholder="e.g. Trooper, Leader" required />
                     </FormField>
@@ -213,6 +219,7 @@ const filteredUnits = computed(() => {
 const emptyForm = () => ({
     faction: '',
     unitType: '',
+    status: 0,
     designation: [],
     designationTypeLimit: '',
     designationLimitValue: 0,
@@ -236,6 +243,7 @@ function startEdit(u) {
     form.value = {
         faction: u.faction,
         unitType: u.unitType,
+        status: u.status ?? 0,
         designation: [...(u.designation ?? [])],
         designationTypeLimit: u.designationTypeLimit ?? '',
         designationLimitValue: u.designationLimitValue ?? 0,

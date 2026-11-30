@@ -44,12 +44,37 @@
 					</div>
 				</div>
 				<div class="flex gap-2 shrink-0">
+                    <button class="btn-secondary flex-1 sm:flex-none" @click="startMetadataEdit">Edit List</button>
                     <button class="btn-validate flex-1 sm:flex-none" @click="runValidation" :disabled="validating || !isOnline">
                         {{ !isOnline ? "Validation requires internet" : validating ? "Validating..." : "Validate List" }}
 					</button>
 					<button class="btn-secondary flex-1 sm:flex-none" @click="showRoster = true">View Roster</button>
 				</div>
 			</div>
+
+            <AppModal v-if="showMetadataEditor" title="Edit Force List" max-width="max-w-lg" @close="showMetadataEditor = false">
+                <form @submit.prevent="saveMetadata" class="flex flex-col gap-4">
+                    <FormField label="List Name" :required="true">
+                        <input v-model="metadataForm.name" class="field-input" required />
+                    </FormField>
+                    <FormField label="Max DP" :required="true">
+                        <input v-model.number="metadataForm.maxDp" type="number" min="1" max="127" class="field-input" required />
+                    </FormField>
+                    <FormField label="Allegiance" :required="true">
+                        <select v-model.number="metadataForm.allegiance" class="field-input" required>
+                            <option :value="0">Agents of Light</option>
+                            <option :value="1">Servants of Darkness</option>
+                        </select>
+                    </FormField>
+                    <p v-if="metadataError" class="text-sm text-red-500">{{ metadataError }}</p>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" class="btn-secondary" @click="showMetadataEditor = false">Cancel</button>
+                        <button type="submit" class="btn-primary" :disabled="savingMetadata">
+                            {{ savingMetadata ? 'Saving...' : 'Save Changes' }}
+                        </button>
+                    </div>
+                </form>
+            </AppModal>
 
 			<!-- DP progress bar -->
 			<div class="w-full bg-gray-700 rounded-full h-2 mb-6">
@@ -471,10 +496,14 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const { getById, addUnit: apiAddUnit, removeUnit: apiRemoveUnit, addAsset: apiAddAsset, removeAsset: apiRemoveAsset, validate, loading, getAssetsForFaction, resolveConflict: resolveListConflict } = useForceLists()
+const { getById, addUnit: apiAddUnit, removeUnit: apiRemoveUnit, addAsset: apiAddAsset, removeAsset: apiRemoveAsset, validate, loading, getAssetsForFaction, resolveConflict: resolveListConflict, updateMetadata } = useForceLists()
 const { fetchByFaction, fetchAllies } = useUnits()
 const forceList = ref(null)
 const loadError = ref(null)
+const showMetadataEditor = ref(false)
+const savingMetadata = ref(false)
+const metadataError = ref('')
+const metadataForm = ref({ name: '', maxDp: 40, allegiance: 0 })
 const selectedUnit = ref(null)
 const validationResult = ref(null)
 const validating = ref(false)
@@ -546,6 +575,35 @@ async function loadForceList() {
 	console.log(forceList.value)
 	if (!forceList.value) loadError.value = 'Force list not found.'
 
+}
+
+function startMetadataEdit() {
+    metadataError.value = ''
+    metadataForm.value = {
+        name: forceList.value.name,
+        maxDp: forceList.value.maxDp,
+        allegiance: forceList.value.allegianceType ?? (forceList.value.allegiance?.toLowerCase().includes('darkness') ? 1 : 0),
+    }
+    showMetadataEditor.value = true
+}
+
+async function saveMetadata() {
+    if (!forceList.value) return
+    savingMetadata.value = true
+    metadataError.value = ''
+    const previousAllegiance = forceList.value.allegianceType ?? (forceList.value.allegiance?.toLowerCase().includes('darkness') ? 1 : 0)
+    try {	
+        await updateMetadata(forceList.value.id, metadataForm.value)
+        await loadForceList()
+        if (Number(metadataForm.value.allegiance) !== Number(previousAllegiance))
+            allyUnits.value = await fetchAllies(Number(metadataForm.value.allegiance))
+        validationResult.value = null
+        showMetadataEditor.value = false
+    } catch (error) {
+        metadataError.value = getErrorMessage(error)
+    } finally {
+        savingMetadata.value = false
+    }
 }
 
 const currentDp = computed(() => {

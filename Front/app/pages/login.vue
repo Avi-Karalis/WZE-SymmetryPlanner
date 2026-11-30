@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-definePageMeta({ middleware: [] })
+definePageMeta({ middleware: [], layout: false })
 
 const config = useRuntimeConfig()
 const error = ref(null)
@@ -84,11 +84,14 @@ function toggleRegistration() {
 
 function getErrorMessage(error) {
     const data = error?.response?.data
-    if (data?.message) return data.message
+    if (typeof data === 'string' && data.trim()) return data.slice(0, 300)
+    if (data?.message || data?.detail || data?.title) return data.message || data.detail || data.title
     if (data?.errors) {
         const messages = Object.values(data.errors).flat().filter(message => typeof message === 'string')
         if (messages.length) return messages.join(' ')
     }
+    if (error?.response) return `Request failed (${error.response.status}). Check that the API is running and its database is up to date.`
+    if (error?.request) return 'Could not reach the API. Check that the API is running and try again.'
     return 'Authentication failed. Please try again.'
 }
 

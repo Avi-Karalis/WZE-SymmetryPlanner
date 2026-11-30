@@ -31,17 +31,28 @@ namespace Application.Services {
         }
 
         public async Task<User> GetOrCreateAsync(string providerUserId, string email, string name, string? pictureUrl) {
+            email = email.Trim().ToLowerInvariant();
             var user = await _userRepository.GetByProviderIdAsync(providerUserId);
 
             if (user is null) {
-                user = new User(providerUserId, email, name) {
-                    PictureUrl = pictureUrl,
-                    Role = email.Equals(SuperAdminEmail, StringComparison.OrdinalIgnoreCase)
-                        ? RoleType.SuperAdmin
-                        : RoleType.User,
-                    LastLogin = DateTime.UtcNow
-                };
-                await _userRepository.AddAsync(user);
+                user = await _userRepository.GetByEmailAsync(email);
+                if (user is null) {
+                    user = new User(providerUserId, email, name) {
+                        PictureUrl = pictureUrl,
+                        Role = email.Equals(SuperAdminEmail, StringComparison.OrdinalIgnoreCase)
+                            ? RoleType.SuperAdmin
+                            : RoleType.User,
+                        LastLogin = DateTime.UtcNow
+                    };
+                    await _userRepository.AddAsync(user);
+                } else if (user.ProviderUserId is null) {
+                    user.ProviderUserId = providerUserId;
+                    user.Provider = "Google";
+                    user.PictureUrl = pictureUrl;
+                    user.LastLogin = DateTime.UtcNow;
+                } else if (user.ProviderUserId != providerUserId) {
+                    throw new InvalidOperationException("This email is already linked to another provider account.");
+                }
             } else {
                 user.LastLogin = DateTime.UtcNow;
                 user.PictureUrl = pictureUrl;

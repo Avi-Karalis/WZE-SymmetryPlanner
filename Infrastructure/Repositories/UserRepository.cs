@@ -18,7 +18,7 @@ namespace Infrastructure.Repositories {
             _context.Users.FirstOrDefaultAsync(u => u.ProviderUserId == providerUserId);
 
         public Task<User?> GetByEmailAsync(string email) =>
-            _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
 
         public Task<IEnumerable<User>> GetAllAsync() =>
             Task.FromResult<IEnumerable<User>>(_context.Users.AsEnumerable());

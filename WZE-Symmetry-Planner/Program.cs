@@ -5,10 +5,12 @@ using Application.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Npgsql;
 using WZE_Symmetry_Planner.Controllers;
+using Domain.Entities;
 
 
 string? envFile = null;
@@ -96,6 +98,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddAuthorization();
 
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));

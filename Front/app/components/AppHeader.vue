@@ -26,6 +26,7 @@ watch(() => route.path, () => { menuOpen.value = false });
         <NuxtLink to="/weapons" class="nav-link" :class="{ active: isActive('/weapons') }">Weapons</NuxtLink>
         <NuxtLink to="/unit-special-abilities" class="nav-link" :class="{ active: isActive('/unit-special-abilities') }">Unit Abilities</NuxtLink>
         <NuxtLink to="/weapon-special-abilities" class="nav-link" :class="{ active: isActive('/weapon-special-abilities') }">Weapon Abilities</NuxtLink>
+        <NuxtLink v-if="isLoggedIn" to="/account" class="nav-link" :class="{ active: isActive('/account') }">Account</NuxtLink>
         <NuxtLink v-if="isAdmin" to="/admin" class="nav-link" :class="{ active: isActive('/admin') }">Admin</NuxtLink>
       </div>
 
@@ -83,6 +84,7 @@ watch(() => route.path, () => { menuOpen.value = false });
         <NuxtLink to="/weapons" class="mobile-nav-link" :class="{ active: isActive('/weapons') }">Weapons</NuxtLink>
         <NuxtLink to="/unit-special-abilities" class="mobile-nav-link" :class="{ active: isActive('/unit-special-abilities') }">Unit Abilities</NuxtLink>
         <NuxtLink to="/weapon-special-abilities" class="mobile-nav-link" :class="{ active: isActive('/weapon-special-abilities') }">Weapon Abilities</NuxtLink>
+        <NuxtLink v-if="isLoggedIn" to="/account" class="mobile-nav-link" :class="{ active: isActive('/account') }">Account</NuxtLink>
         <NuxtLink v-if="isAdmin" to="/admin" class="mobile-nav-link" :class="{ active: isActive('/admin') }">Admin</NuxtLink>
         <div v-if="isLoggedIn && user" class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
           <div class="flex items-center gap-2">

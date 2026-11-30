@@ -384,6 +384,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text");
+
                     b.Property<string>("PictureUrl")
                         .HasColumnType("text");
 
@@ -392,7 +395,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ProviderUserId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<byte>("Role")

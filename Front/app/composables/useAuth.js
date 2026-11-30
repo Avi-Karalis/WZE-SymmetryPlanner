@@ -13,6 +13,24 @@ export function useAuth() {
         return data
     }
 
+    async function loginWithPassword(email, password) {
+        const { data } = await $axios.post('/auth/password-login', { email, password })
+        user.value = data
+        return data
+    }
+
+    async function register(email, password) {
+        const { data } = await $axios.post('/auth/register', { email, password })
+        user.value = data
+        return data
+    }
+
+    async function changePassword(currentPassword, newPassword) {
+        const { data } = await $axios.post('/auth/change-password', { currentPassword, newPassword })
+        user.value = data
+        return data
+    }
+
     async function initializeSession() {
         try {
             const { data } = await $axios.post('/auth/refresh')
@@ -31,5 +49,5 @@ export function useAuth() {
         }
     }
 
-    return { user, isLoggedIn, isAdmin, isSuperAdmin, isPlaytester, login, initializeSession, logout }
+    return { user, isLoggedIn, isAdmin, isSuperAdmin, isPlaytester, login, loginWithPassword, register, changePassword, initializeSession, logout }
 }

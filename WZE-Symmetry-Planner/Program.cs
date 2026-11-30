@@ -77,8 +77,10 @@ builder.Configuration["Google:ClientId"] = googleClientId;
 
 var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? "http://localhost:3000")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-if (allowedOrigins.Length == 0)
-    throw new InvalidOperationException("At least one ALLOWED_ORIGINS entry must be configured.");
+allowedOrigins = allowedOrigins
+    .Append("https://wze-symmetryplanner-frontend.onrender.com")
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => {

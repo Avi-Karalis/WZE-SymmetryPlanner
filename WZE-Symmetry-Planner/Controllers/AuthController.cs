@@ -38,14 +38,14 @@ namespace WZE_Symmetry_Planner.Controllers {
 
         public record GoogleLoginRequest(string IdToken);
         public sealed record PasswordLoginRequest(
-            [property: Required, EmailAddress, MaxLength(254)] string Email,
-            [property: Required, MaxLength(256)] string Password);
+            [Required, EmailAddress, MaxLength(254)] string Email,
+            [Required, MaxLength(256)] string Password);
         public sealed record RegisterRequest(
-            [property: Required, EmailAddress, MaxLength(254)] string Email,
-            [property: Required, MinLength(12), MaxLength(256)] string Password);
+            [Required, EmailAddress, MaxLength(254)] string Email,
+            [Required, MinLength(12), MaxLength(256)] string Password);
         public sealed record ChangePasswordRequest(
-            [property: Required, MaxLength(256)] string CurrentPassword,
-            [property: Required, MinLength(12), MaxLength(256)] string NewPassword);
+            [Required, MaxLength(256)] string CurrentPassword,
+            [Required, MinLength(12), MaxLength(256)] string NewPassword);
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request) {

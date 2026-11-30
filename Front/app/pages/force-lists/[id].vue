@@ -635,11 +635,19 @@ function allyBadgeClass(unit) {
 }
 
 const availableUnits = computed(() => {
-    return [...factionUnits.value, ...allyUnits.value].sort((a, b) =>
+    return [
+        ...new Map(
+            [...factionUnits.value, ...allyUnits.value].map((unit) => [
+                unit.id,
+                unit,
+            ]),
+        ).values(),
+    ].sort((a, b) =>
         (a.unitType ?? '').localeCompare(b.unitType ?? '', undefined, {
             sensitivity: 'base',
             numeric: true,
-        }) || (a.faction ?? '').localeCompare(b.faction ?? '', undefined, {
+        }) ||
+        (a.faction ?? '').localeCompare(b.faction ?? '', undefined, {
             sensitivity: 'base',
             numeric: true,
         }),

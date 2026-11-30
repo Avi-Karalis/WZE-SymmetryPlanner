@@ -57,6 +57,7 @@ namespace Application.Services
         public async Task<Guid> CreateForceListAsync(ForceListCreateDto dto)
         {
             ForceList forceList = _mapper.Map<ForceList>(dto);
+            forceList.Allegiance = await _forceListRepository.GetAllegianceAsync(forceList.Allegiance.Type);
 
             await _forceListRepository.AddAsync(forceList);
             return forceList.Id;
@@ -114,14 +115,13 @@ namespace Application.Services
             {
                 Id = dto.Id,
                 UserId = userId,
-                Revision = 0,
-                Allegiance = new Allegiance()
+                Revision = 0
             };
 
             forceList.Name = dto.Name.Trim();
             forceList.Faction = dto.Faction;
             forceList.MaxDp = (sbyte)dto.MaxDp;
-            forceList.Allegiance.Type = dto.Allegiance;
+            forceList.Allegiance = await _forceListRepository.GetAllegianceAsync(dto.Allegiance);
             forceList.ForceListUnits.Clear();
             forceList.ForceListAssets.Clear();
 

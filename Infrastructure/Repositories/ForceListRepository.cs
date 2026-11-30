@@ -17,6 +17,9 @@ namespace Infrastructure.Repositories {
             _context.ForceLists.Add(forceList);
             await _context.SaveChangesAsync();
         }
+        public Task<Allegiance> GetAllegianceAsync(AllegianceType type) =>
+            _context.Allegiances.SingleAsync(allegiance => allegiance.Type == type);
+
         public async Task<ForceList> GetByIdWithUnitsAsync(Guid id) {
             return await _context.ForceLists
                 .Include(f => f.Allegiance)

@@ -12,6 +12,7 @@ namespace Infrastructure.Data {
         public DbSet<Unit> Units { get; set; }
         public DbSet<Weapon> Weapons { get; set; }
         public DbSet<ForceList> ForceLists { get; set; }
+        public DbSet<Allegiance> Allegiances { get; set; }
         public DbSet<ForceListUnit> ForceListUnits { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<RefreshSession> RefreshSessions { get; set; }
@@ -102,6 +103,12 @@ namespace Infrastructure.Data {
             modelBuilder.Entity<ForceList>()
                 .Property(forceList => forceList.Revision)
                 .IsConcurrencyToken();
+
+            modelBuilder.Entity<Allegiance>(entity => {
+                entity.ToTable("Allegiance", table => table.HasCheckConstraint("CK_Allegiance_Type", "\"Type\" IN (0, 1)"));
+                entity.HasIndex(allegiance => allegiance.Type)
+                    .IsUnique();
+            });
 
             // Apply any additional configurations
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

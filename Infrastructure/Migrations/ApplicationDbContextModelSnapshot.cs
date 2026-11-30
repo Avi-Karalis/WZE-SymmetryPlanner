@@ -42,7 +42,13 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Allegiance");
+                    b.HasIndex("Type")
+                        .IsUnique();
+
+                    b.ToTable("Allegiance", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Allegiance_Type", "\"Type\" IN (0, 1)");
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.Asset", b =>

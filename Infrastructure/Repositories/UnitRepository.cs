@@ -37,7 +37,7 @@ namespace Infrastructure.Repositories {
 
         public async Task<IEnumerable<Unit>> GetAlliesAsync(int allegianceType, bool includeTesting = false) {
             // allegianceType 0 = Light: Seconding or Advisor designations
-            // allegianceType 1 = Darkness: Dark Cult designation
+            // allegianceType 1 = Darkness: Dark Cult or Advisor designations
             var units = await _context.Units
                 .Where(u => u.DeletedAt == null && (u.Status == 0 || (includeTesting && u.Status == 1)))
                 .Include(u => u.UnitUnitSpecialAbilities!.Where(link => link.UnitSpecialAbility.Status == 0 || (includeTesting && link.UnitSpecialAbility.Status == 1)))
@@ -49,7 +49,8 @@ namespace Infrastructure.Repositories {
                 .ToListAsync();
 
             return allegianceType == 1
-                ? units.Where(u => u.Designation != null && u.Designation.Any(d => d.ToLower() == "dark cult"))
+                ? units.Where(u => u.Designation != null && u.Designation.Any(d =>
+                      d.ToLower() == "dark cult" || d.ToLower() == "advisor"))
                 : units.Where(u => u.Designation != null && u.Designation.Any(d =>
                       d.ToLower() == "seconding" || d.ToLower() == "advisor"));
         }

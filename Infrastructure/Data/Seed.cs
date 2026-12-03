@@ -167,9 +167,10 @@ namespace Infrastructure.Data
             UnitSpecialAbility trainingDeterminationNecro = new() { Name = "Training", ValueX = "Determination", ValueY = "Necromutants", Description = "This Unit adds the {X} Unit Special Ability to all other Friendly Units of Y Unit Type(s)." };
             UnitSpecialAbility commandNecroLegion = new() { Name = "Command", ValueX = "Centurions, Necromutants", Description = "Once per Turn, if this Unit is neither Engaged nor has a Pinned Counter, it may spend an Action to perform a TN (LD) Test. On a Success, a Friendly Unit of Unit Type {X} within 12” and non-Blocked LOS may perform one Action when this Unit completes its Activation." };
             UnitSpecialAbility trainingFearlessCent = new() { Name = "Training", ValueX = "Fearless", ValueY = "Centurions", Description = "This Unit adds the {X} Unit Special Ability to all other Friendly Units of Y Unit Type(s)." };
+            UnitSpecialAbility trainingFierceChargeUndead = new() { Name = "Training", ValueX = "Fierce Charge", ValueY = "Undead Legionnaires", Description = "This Unit adds the {X} Unit Special Ability to all other Friendly Units of Y Unit Type(s)." };
 
 
-            List<UnitSpecialAbility> unitSpecialAbilities = [trainingDeterminationNecro, commandNecroLegion,commandCentAndNecro, trainingFearlessCent,advancedDeploy, rebreather3, intimidate6, aggressive, art2, art4, awareness, blitz, blur2, blur3, camaraderie, camouflage1, camouflage2, commandVR, commandBL, commandEM, commandHS, commandFM, commandSS, commandMB, commandFB, commandCS, commandMM, commandBB, commandGL, commandTR, commandWC, commandHM, commandSB, commandSM, commandMT, commandAB, commandUL, commandNM, commandULNM1,  commandAA,
+            List<UnitSpecialAbility> unitSpecialAbilities = [trainingFierceChargeUndead, trainingDeterminationNecro, commandNecroLegion,commandCentAndNecro, trainingFearlessCent,advancedDeploy, rebreather3, intimidate6, aggressive, art2, art4, awareness, blitz, blur2, blur3, camaraderie, camouflage1, camouflage2, commandVR, commandBL, commandEM, commandHS, commandFM, commandSS, commandMB, commandFB, commandCS, commandMM, commandBB, commandGL, commandTR, commandWC, commandHM, commandSB, commandSM, commandMT, commandAB, commandUL, commandNM, commandULNM1,  commandAA,
                 controller3, controller6, controller9, controller12, determination, dodge, driven, duelist1, duelist2, duelist3, dutiful, entrenched, evasive2, executioner1, executioner2, executioner4, executioner5, faith1, faith2, fearless, fierceCharge, firingStance, firstAid8, firstAid10, firstAid11, firstAid12, firstAid13, firstStrike, flight, focusedFire, group2, group3, guerilla5, gymnastic, honorbound, impact2, inspire, nervesOfSteel, networked, packHunterPS, preciseSenses, rebreather0, rebreather2, rebreather5, recruit, relentless, scoutAhead, shadowed, shakeItOff, shift, tactical, trailblaze, trainingC1VR, volatileEnd18, zombie,unstoppable];
             context.UnitSpecialAbilities.AddRange(unitSpecialAbilities);
 
@@ -264,10 +265,10 @@ namespace Infrastructure.Data
             Unit venusianRangerTrooper = new("Bauhaus", "Venusian Ranger", ["Trooper"], 4, 0, 4, 14, 12, 6, 0, 22, 2, 12, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage1, determination }, ["Bauhaus"]);
             venusianRangerTrooper.AddWeapons([ag17AR, mp105HG]);
             units.Add(venusianRangerTrooper);
-            Unit venusianRangerMedic = new("Bauhaus", "Venusian Ranger", ["Medic","Specialist"], 4, 0, 4, 14, 12, 6, 0, 22, 2, 12, 12, 30, "Venusian Ranger", 1, new List<UnitSpecialAbility> { camouflage1, determination, firstAid12 }, ["Bauhaus"]);
+            Unit venusianRangerMedic = new("Bauhaus", "Venusian Ranger Medic", ["Specialist"], 4, 0, 4, 14, 12, 6, 0, 22, 2, 12, 12, 30, "Venusian Ranger", 1, new List<UnitSpecialAbility> { camouflage1, determination, firstAid12 }, ["Bauhaus"]);
             venusianRangerMedic.AddWeapons([ag17AR, mp105HG]);
             units.Add(venusianRangerMedic);
-            Unit venusianRangerSupport = new("Bauhaus", "Venusian Ranger", ["Support"], 4, -3, 4, 14, 12, 6, 0, 22, 2, 12, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage1, determination }, ["Bauhaus"]);
+            Unit venusianRangerSupport = new("Bauhaus", "Venusian Ranger HMG", ["Support"], 4, -3, 4, 14, 12, 6, 0, 22, 2, 12, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage1, determination }, ["Bauhaus"]);
             venusianRangerSupport.AddWeapons([mg80HMG, mp105HG]);
             units.Add(venusianRangerSupport);
             Unit venusianRangerLeader = new("Bauhaus", "Venusian Ranger", ["Leader"], 5, 3, 4, 14, 12, 6, 0, 22, 2, 12, 12, 30, "Venusian Ranger", 1, new List<UnitSpecialAbility> { camouflage1, determination, commandVR, inspire }, ["Bauhaus"]);
@@ -276,9 +277,9 @@ namespace Infrastructure.Data
 
             Unit blitzerTrooper = new("Bauhaus", "Blitzer", ["Trooper"], 4, 0, 4, 13, 13, 5, -1, 21, 2, 11, 12, 30, null, 0, new List<UnitSpecialAbility> { blitz, trailblaze }, ["Bauhaus"]);
             blitzerTrooper.AddWeapons([mp103SMG, mp105HG]);
-            Unit blitzerSupport = new("Bauhaus", "Blitzer", ["Support"], 4, -1, 4, 13, 13, 5, -1, 21, 2, 11, 12, 30, null, 0, new List<UnitSpecialAbility> { blitz, trailblaze }, ["Bauhaus"]);
+            Unit blitzerSupport = new("Bauhaus", "Blitzer Flamethrower", ["Support"], 4, -1, 4, 13, 13, 5, -1, 21, 2, 11, 12, 30, null, 0, new List<UnitSpecialAbility> { blitz, trailblaze }, ["Bauhaus"]);
             blitzerSupport.AddWeapons([gehennaPuker, mp105HG]);
-            Unit blitzerSpecialist = new("Bauhaus", "Blitzer", ["Operator","Specialist"], 4, 0, 4, 13, 13, 5, -1, 21, 2, 11, 12, 30, "Blitzer", 1, new List<UnitSpecialAbility> { blitz, trailblaze, tactical }, ["Bauhaus"]);
+            Unit blitzerSpecialist = new("Bauhaus", "Blitzer Operator", ["Specialist"], 4, 0, 4, 13, 13, 5, -1, 21, 2, 11, 12, 30, "Blitzer", 1, new List<UnitSpecialAbility> { blitz, trailblaze, tactical }, ["Bauhaus"]);
             blitzerSpecialist.AddWeapons([mp103SMG,mp105HG,frags,smokes]);
             Unit blitzerLeader = new("Bauhaus", "Blitzer", ["Leader"], 5, 2, 4, 13, 13, 5, -1, 21, 2, 11, 12, 30, "Blitzer", 1, new List<UnitSpecialAbility> { blitz, trailblaze, inspire,commandBL }, ["Bauhaus"]);
             blitzerLeader.AddWeapons([mp103SMG, hg14SG]);
@@ -287,7 +288,7 @@ namespace Infrastructure.Data
 
             Unit etoilesMortantTrooper = new("Bauhaus", "Etoiles Mortant", ["Trooper"], 4, 0, 5, 12, 15, 6, -2, 20, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { awareness, dodge, evasive2}, ["Bauhaus"]);
             etoilesMortantTrooper.AddWeapons([punisherHandgun, punisherShortSword]);
-            Unit etoilesMortantSupport = new("Bauhaus", "Etoiles Mortant", ["Support"], 4, -2, 5, 12, 15, 6, -2, 20, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { awareness, dodge, evasive2 }, ["Bauhaus"]);
+            Unit etoilesMortantSupport = new("Bauhaus", "Etoiles Mortant Sniper", ["Support"], 4, -2, 5, 12, 15, 6, -2, 20, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { awareness, dodge, evasive2 }, ["Bauhaus"]);
             etoilesMortantSupport.AddWeapons([punisherHandgun, psg99SR]);
             Unit etoilesMortantLeader = new("Bauhaus", "Etoiles Mortant", ["Leader"], 5, 2, 5, 12, 15, 6, -2, 20, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { awareness, dodge, evasive2, commandEM, inspire }, ["Bauhaus"]);
             etoilesMortantLeader.AddWeapons([punisherHandgun, punisherShortSword]);
@@ -295,9 +296,9 @@ namespace Infrastructure.Data
 
             Unit hussarTrooper = new("Bauhaus", "Hussar", ["Trooper"], 3, 0, 4, 12, 10, 4, 0, 22, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> {group2, recruit}, ["Bauhaus"]);
             hussarTrooper.AddWeapons([ag17AR,mp105HG]);
-            Unit hussarMedic = new("Bauhaus", "Hussar", ["Medic", "Specialist"], 3, 0, 4, 12, 10, 4, 0, 22, 2, 10, 12, 30, "Hussar", 2, new List<UnitSpecialAbility> { group2, recruit, firstAid11 }, ["Bauhaus"]);
+            Unit hussarMedic = new("Bauhaus", "Hussar Medic", ["Specialist"], 3, 0, 4, 12, 10, 4, 0, 22, 2, 10, 12, 30, "Hussar", 2, new List<UnitSpecialAbility> { group2, recruit, firstAid11 }, ["Bauhaus"]);
             hussarMedic.AddWeapons([ag17AR, mp105HG]);
-            Unit hussarLMG = new("Bauhaus", "Hussar", ["Support"], 3, -2, 4, 12, 10, 4, 0, 22, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { group2, recruit }, ["Bauhaus"]);
+            Unit hussarLMG = new("Bauhaus", "Hussar LMG", ["Support"], 3, -2, 4, 12, 10, 4, 0, 22, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { group2, recruit }, ["Bauhaus"]);
             hussarLMG.AddWeapons([mg40LMG, mp105HG]);
             Unit hussarLeader = new("Bauhaus", "Hussar", ["Leader"], 5, 2, 4, 12, 10, 4, 0, 22, 2, 10, 12, 30, "Hussar", 2, new List<UnitSpecialAbility> { group2, recruit, inspire, commandHS }, ["Bauhaus"]);
             hussarLeader.AddWeapons([mp105HG,hg14SG]);
@@ -305,9 +306,9 @@ namespace Infrastructure.Data
             // Seed data for CL Units
             Unit freeMarineTrooper = new("Capitol", "Free Marine", ["Trooper"], 4, 0, 4, 13, 13, 6, 0, 21, 2, 11, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage2, guerilla5}, ["Capitol"]);
             freeMarineTrooper.AddWeapons([m50AR, punisherShortSword]);
-            Unit freeMarineSpecialist = new("Capitol", "Free Marine", ["Medic", "Specialist"], 4, 0, 4, 13, 13, 6, 0, 21, 2, 11, 12, 30, "Free Marine", 1, new List<UnitSpecialAbility> { camouflage2, guerilla5, firstAid11 }, ["Capitol"]);
+            Unit freeMarineSpecialist = new("Capitol", "Free Marine Medic", ["Specialist"], 4, 0, 4, 13, 13, 6, 0, 21, 2, 11, 12, 30, "Free Marine", 1, new List<UnitSpecialAbility> { camouflage2, guerilla5, firstAid11 }, ["Capitol"]);
             freeMarineSpecialist.AddWeapons([m50AR, punisherShortSword]);
-            Unit freeMarineSupport = new("Capitol", "Free Marine", ["Support"], 4, -2, 4, 13, 13, 6, 0, 21, 2, 11, 12, 30, "Free Marine", 1, new List<UnitSpecialAbility> { camouflage2, guerilla5 }, ["Capitol"]);
+            Unit freeMarineSupport = new("Capitol", "Free Marine RPG", ["Support"], 4, -2, 4, 13, 13, 6, 0, 21, 2, 11, 12, 30, "Free Marine", 1, new List<UnitSpecialAbility> { camouflage2, guerilla5 }, ["Capitol"]);
             freeMarineSupport.AddWeapons([dpat9RL, punisherShortSword]);
             Unit freeMarineLeader = new("Capitol", "Free Marine", ["Leader"], 5, 3, 4, 13, 13, 6, 0, 21, 2, 11, 12, 30, "Free Marine", 1, new List<UnitSpecialAbility> { camouflage2, guerilla5, inspire, commandFM }, ["Capitol"]);
             freeMarineLeader.AddWeapons([m50AR, punisherShortSword]);
@@ -315,9 +316,9 @@ namespace Infrastructure.Data
 
            Unit sunsetStrikerTrooper = new("Capitol", "Sunset Striker", ["Trooper"], 4, 0, 4, 12, 15, 5, -1, 21, 2, 12, 13, 30, null, 0, new List<UnitSpecialAbility> { duelist2, fierceCharge}, ["Capitol"]);
             sunsetStrikerTrooper.AddWeapons([m50AR, ceremonialBlades]);
-            Unit sunsetStrikerSupport = new("Capitol", "Sunset Striker", ["Support"], 4, -1, 4, 12, 15, 5, -1, 21, 2, 12, 13, 30, null, 0, new List<UnitSpecialAbility> { duelist2, fierceCharge }, ["Capitol"]);
+            Unit sunsetStrikerSupport = new("Capitol", "Sunset Striker Flamethrower", ["Support"], 4, -1, 4, 12, 15, 5, -1, 21, 2, 12, 13, 30, null, 0, new List<UnitSpecialAbility> { duelist2, fierceCharge }, ["Capitol"]);
             sunsetStrikerSupport.AddWeapons([gehennaPuker, ceremonialBlades]);
-            Unit sunsetStrikerSpecialist = new("Capitol", "Sunset Striker", ["Operator","Specialist"], 4, 0, 4, 12, 15, 5, -1, 21, 2, 12, 13, 30, "Sunset Striker", 1, new List<UnitSpecialAbility> { duelist2, fierceCharge, tactical }, ["Capitol"]);
+            Unit sunsetStrikerSpecialist = new("Capitol", "Sunset Striker Operator", ["Specialist"], 4, 0, 4, 12, 15, 5, -1, 21, 2, 12, 13, 30, "Sunset Striker", 1, new List<UnitSpecialAbility> { duelist2, fierceCharge, tactical }, ["Capitol"]);
             sunsetStrikerSpecialist.AddWeapons([m50AR, ceremonialBlades, frags, smokes]);
             Unit sunsetStrikerLeader = new("Capitol", "Sunset Striker", ["Leader"], 5, 3, 4, 12, 15, 5, -1, 21, 2, 12, 13, 30, "Sunset Striker", 1, new List<UnitSpecialAbility> { duelist2, fierceCharge, inspire, commandSS }, ["Capitol"]);
             sunsetStrikerLeader.AddWeapons([m516SSG, ceremonialBlades]);
@@ -325,7 +326,7 @@ namespace Infrastructure.Data
 
             Unit martianBansheeTrooper = new("Capitol", "Martian Banshee", ["Trooper"], 5, 0, 4, 12, 12, 6, 0, 23, 2, 12, 14, 30, null, 0, new List<UnitSpecialAbility> { flight, impact2, nervesOfSteel}, ["Capitol"]);
             martianBansheeTrooper.AddWeapons([car24SMG, m13HG, frags]);
-            Unit martianBansheeSupport = new("Capitol", "Martian Banshee", ["Support"], 5, -1, 4, 12, 12, 6, 0, 23, 2, 12, 14, 30, null, 0, new List<UnitSpecialAbility> { flight, impact2, nervesOfSteel }, ["Capitol"]);
+            Unit martianBansheeSupport = new("Capitol", "Martian Banshee Flamethrower", ["Support"], 5, -1, 4, 12, 12, 6, 0, 23, 2, 12, 14, 30, null, 0, new List<UnitSpecialAbility> { flight, impact2, nervesOfSteel }, ["Capitol"]);
             martianBansheeSupport.AddWeapons([gehennaPuker, m13HG, frags]);
             Unit martianBansheeLeader = new("Capitol", "Martian Banshee", ["Leader"], 6, 2, 4, 12, 12, 6, 0, 23, 2, 12, 14, 30, "Martian Banshee", 1, new List<UnitSpecialAbility> { flight, impact2, nervesOfSteel }, ["Capitol"]);
             martianBansheeLeader.AddWeapons([car24SMG, m13HG, frags]);
@@ -333,19 +334,19 @@ namespace Infrastructure.Data
 
             Unit freedomBrigadeTrooper = new("Capitol", "Freedom Brigade", ["Trooper"], 3, 0, 4, 11, 10, 4, -1, 20, 2, 10, 13, 30, null, 0, new List<UnitSpecialAbility> { camaraderie, group2, rebreather5 }, ["Capitol"]);
             freedomBrigadeTrooper.AddWeapons([bootknife, m50AR]);
-            Unit freedomBrigadeMedic = new("Capitol", "Freedom Brigade", ["Trooper"], 3, 0, 4, 11, 10, 4, -1, 20, 2, 10, 13, 30, "Freedom Brigade", 1, new List<UnitSpecialAbility> { camaraderie, group2, rebreather5, firstAid8 }, ["Capitol"]);
+            Unit freedomBrigadeMedic = new("Capitol", "Freedom Brigade Medic", ["Specialist"], 3, 0, 4, 11, 10, 4, -1, 20, 2, 10, 13, 30, "Freedom Brigade", 1, new List<UnitSpecialAbility> { camaraderie, group2, rebreather5, firstAid8 }, ["Capitol"]);
             freedomBrigadeMedic.AddWeapons([bootknife, m50AR]);
             Unit freedomBrigadeLeader = new("Capitol", "Freedom Brigade", ["Leader"], 4, 3, 4, 11, 10, 4, -1, 20, 2, 10, 13, 30, "Freedom Brigade", 2, new List<UnitSpecialAbility> { camaraderie, group2, rebreather5, inspire, commandFB }, ["Capitol"]);
             freedomBrigadeLeader.AddWeapons([chainripper, m50AR]);
-            Unit freedomBrigadeSupport = new("Capitol", "Freedom Brigade", ["Support"], 3, -2, 4, 11, 10, 4, -1, 20, 2, 10, 13, 30, null, 0, new List<UnitSpecialAbility> { camaraderie, group2, rebreather5 }, ["Capitol"]);
+            Unit freedomBrigadeSupport = new("Capitol", "Freedom Brigade LMG", ["Support"], 3, -2, 4, 11, 10, 4, -1, 20, 2, 10, 13, 30, null, 0, new List<UnitSpecialAbility> { camaraderie, group2, rebreather5 }, ["Capitol"]);
             freedomBrigadeSupport.AddWeapons([M606LMG, bootknife]);
             units.AddRange([freedomBrigadeTrooper, freedomBrigadeMedic, freedomBrigadeLeader, freedomBrigadeSupport]);  
             // Seed data for CT Units
             Unit chasseurTrooper = new("Cybertronic", "Chasseur", ["Trooper"], 4, 0, 4, 13, 13, 9, 1, 24, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { networked}, ["Cybertronic"]);
             chasseurTrooper.AddWeapons([ar3000]);
-            Unit chasseurSupport = new("Cybertronic", "Chasseur", ["Support"], 4, -3, 4, 13, 13, 9, 1, 24, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { networked }, ["Cybertronic"]);
+            Unit chasseurSupport = new("Cybertronic", "Chasseur HMG", ["Support"], 4, -3, 4, 13, 13, 9, 1, 24, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { networked }, ["Cybertronic"]);
             chasseurSupport.AddWeapons([sSW4200PHMG]);
-            Unit chasseurSpecialist = new("Cybertronic", "Chasseur", ["Operator","Specialist"], 4, 0, 4, 13, 13, 9, 1, 24, 2, 10, 11, 30, "Chasseur", 1, new List<UnitSpecialAbility> { networked, tactical }, ["Cybertronic"]);
+            Unit chasseurSpecialist = new("Cybertronic", "Chasseur Operator", ["Specialist"], 4, 0, 4, 13, 13, 9, 1, 24, 2, 10, 11, 30, "Chasseur", 1, new List<UnitSpecialAbility> { networked, tactical }, ["Cybertronic"]);
             chasseurSpecialist.AddWeapons([ar3000]);
             Unit chasseurLeader = new("Cybertronic", "Chasseur", ["Leader"], 5, 4, 4, 13, 13, 9, 1, 24, 2, 10, 11, 30, "Chasseur", 1, new List<UnitSpecialAbility> { networked, inspire, commandCS }, ["Cybertronic"]);
             chasseurLeader.AddWeapons([ar3000]);
@@ -359,13 +360,13 @@ namespace Infrastructure.Data
 
             Unit attillaTrooper = new("Cybertronic", "Attilla Mk III Cuirassier", ["Trooper"], 8, 0, 3, 13, 12, 12, 1, 25, 3, 10, 10, 40, null, 0, new List<UnitSpecialAbility> {aggressive, firingStance, nervesOfSteel ,networked }, ["Cybertronic"]);
             attillaTrooper.AddWeapons([ar3000]);
-            Unit attillaSupportHMG = new("Cybertronic", "Attilla Mk III Cuirassier", ["Support"], 8, -3, 3, 13, 12, 12, 1, 25, 3, 10, 10, 40, null, 0, new List<UnitSpecialAbility> { aggressive, firingStance, nervesOfSteel, networked }, ["Cybertronic"]);
+            Unit attillaSupportHMG = new("Cybertronic", "Attilla Mk III Cuirassier HMG", ["Support"], 8, -3, 3, 13, 12, 12, 1, 25, 3, 10, 10, 40, null, 0, new List<UnitSpecialAbility> { aggressive, firingStance, nervesOfSteel, networked }, ["Cybertronic"]);
             attillaSupportHMG.AddWeapons([sSW4200PHMG]);
-            Unit attillaSupportFT = new("Cybertronic", "Attilla Mk III Cuirassier", ["Support"], 8, -1, 3, 13, 12, 12, 1, 25, 3, 10, 10, 40, null, 0, new List<UnitSpecialAbility> { aggressive, firingStance, nervesOfSteel, networked }, ["Cybertronic"]);
+            Unit attillaSupportFT = new("Cybertronic", "Attilla Mk III Cuirassier Flamethrower", ["Support"], 8, -1, 3, 13, 12, 12, 1, 25, 3, 10, 10, 40, null, 0, new List<UnitSpecialAbility> { aggressive, firingStance, nervesOfSteel, networked }, ["Cybertronic"]);
             attillaSupportFT.AddWeapons([gehennaPuker]);
             units.AddRange([attillaTrooper, attillaSupportHMG, attillaSupportFT]);
 
-            Unit dianaTrooper = new("Cybertronic", "Dr. Diana", ["Specialist"], 4, 0, 6, 12, 11, 6, -1, 22, 2, 11, 13, 30, "Chasseur", 1, new List<UnitSpecialAbility> { awareness, firstAid13, shakeItOff, networked }, ["Cybertronic"]);
+            Unit dianaTrooper = new("Cybertronic", "Dr. Diana Medic", ["Specialist"], 4, 0, 6, 12, 11, 6, -1, 22, 2, 11, 13, 30, "Chasseur", 1, new List<UnitSpecialAbility> { awareness, firstAid13, shakeItOff, networked }, ["Cybertronic"]);
             dianaTrooper.AddWeapons([p1000HG]);
             Unit dianaLeader = new("Cybertronic", "Dr. Diana", ["Leader"], 4, 0, 6, 11, 10, 6, -1, 22, 2, 11, 11, 30, "Chasseur", 2, new List<UnitSpecialAbility> { awareness, firstAid13, shakeItOff, networked, inspire }, ["Cybertronic"]);
             dianaLeader.AddWeapons([p1000HG]);
@@ -373,9 +374,9 @@ namespace Infrastructure.Data
             // Seed data for IM Units
             Unit bloodBerretTrooper = new("Imperial", "Blood Beret", ["Trooper"], 4, 0, 4, 13, 13, 6, -1, 22, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage1, shakeItOff, rebreather3}, ["Imperial"]);
             bloodBerretTrooper.AddWeapons([aggressorHG, bladeBayonet, invaderAR]);
-            Unit bloodBerretSpecialist = new("Imperial", "Blood Beret", ["Medic","Specialist"], 4, 0, 4, 13, 13, 6, -1, 22, 2, 10, 12, 30, "Blood Beret", 1, new List<UnitSpecialAbility> { camouflage1, shakeItOff, rebreather3, firstAid11 }, ["Imperial"]);
+            Unit bloodBerretSpecialist = new("Imperial", "Blood Beret Medic", ["Specialist"], 4, 0, 4, 13, 13, 6, -1, 22, 2, 10, 12, 30, "Blood Beret", 1, new List<UnitSpecialAbility> { camouflage1, shakeItOff, rebreather3, firstAid11 }, ["Imperial"]);
             bloodBerretSpecialist.AddWeapons([aggressorHG, bladeBayonet, invaderAR]);
-            Unit bloodBerretSupport = new("Imperial", "Blood Beret", ["Support"], 4, -2, 4, 13, 13, 6, -1, 22, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage1, shakeItOff, rebreather3 }, ["Imperial"]);
+            Unit bloodBerretSupport = new("Imperial", "Blood Beret RPG", ["Support"], 4, -2, 4, 13, 13, 6, -1, 22, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { camouflage1, shakeItOff, rebreather3 }, ["Imperial"]);
             bloodBerretSupport.AddWeapons([aggressorHG, southpawRPG]);
             Unit bloodBerretLeader = new("Imperial", "Blood Beret", ["Leader"], 5, 3, 4, 13, 13, 6, -1, 22, 2, 10, 12, 30, "Blood Beret", 1, new List<UnitSpecialAbility> { camouflage1, shakeItOff, rebreather3, inspire, commandBB }, ["Imperial"]);
             bloodBerretLeader.AddWeapons([aggressorHG, bladeBayonet, invaderAR]);
@@ -383,9 +384,9 @@ namespace Infrastructure.Data
 
             Unit goldenLionTrooper = new("Imperial", "Golden Lion", ["Trooper"], 4, 0, 4, 14, 12, 6, 0, 22, 2, 11, 13, 30, null, 0, new List<UnitSpecialAbility> { focusedFire, rebreather3 }, ["Imperial"]);
             goldenLionTrooper.AddWeapons([aggressorHG, interceptorSMG]);
-            Unit goldenLionSpecialist = new("Imperial", "Golden Lion", ["Operator", "Specialist"], 4, 0, 4, 14, 12, 6, 0, 22, 2, 11, 13, 30, "Golden Lion", 1, new List<UnitSpecialAbility> { focusedFire, rebreather3, tactical }, ["Imperial"]);
+            Unit goldenLionSpecialist = new("Imperial", "Golden Lion Operator", [ "Specialist"], 4, 0, 4, 14, 12, 6, 0, 22, 2, 11, 13, 30, "Golden Lion", 1, new List<UnitSpecialAbility> { focusedFire, rebreather3, tactical }, ["Imperial"]);
             goldenLionSpecialist.AddWeapons([aggressorHG, plasmaCB, plasmaGrenade, smokes]);
-            Unit goldenLionSupport = new("Imperial", "Golden Lion", ["Support"], 4, -3, 4, 14, 12, 6, 0, 22, 2, 11, 13, 30, null, 0, new List<UnitSpecialAbility> { focusedFire, rebreather3 }, ["Imperial"]);
+            Unit goldenLionSupport = new("Imperial", "Golden Lion LMG", ["Support"], 4, -3, 4, 14, 12, 6, 0, 22, 2, 11, 13, 30, null, 0, new List<UnitSpecialAbility> { focusedFire, rebreather3 }, ["Imperial"]);
             goldenLionSupport.AddWeapons([aggressorHG, destroyerLMG]);
             Unit goldenLionLeader = new("Imperial", "Golden Lion", ["Leader"], 5, 3, 4, 14, 12, 6, 0, 22, 2, 11, 13, 30, "Golden Lion", 1, new List<UnitSpecialAbility> { focusedFire, rebreather3, inspire, commandGL }, ["Imperial"]);
             goldenLionLeader.AddWeapons([chainripper, plasmaCB]);
@@ -393,7 +394,7 @@ namespace Infrastructure.Data
 
             Unit trencherTrooper = new("Imperial", "Trencher", ["Trooper"], 3, 0, 4, 11, 10, 4, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { rebreather2, entrenched, group2, recruit}, ["Imperial"]);
             trencherTrooper.AddWeapons([aggressorHG, bladeBayonet, invaderAR]);
-            Unit trencherSupport = new("Imperial", "Trencher", ["Support"], 3, -3, 4, 11, 10, 4, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { rebreather2, entrenched, group2, recruit }, ["Imperial"]);
+            Unit trencherSupport = new("Imperial", "Trencher HMG", ["Support"], 3, -3, 4, 11, 10, 4, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { rebreather2, entrenched, group2, recruit }, ["Imperial"]);
             trencherSupport.AddWeapons([aggressorHG, chargerHMG]);
             Unit trencherLeader = new("Imperial", "Trencher", ["Leader"], 4, 3, 4, 11, 10, 4, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { rebreather2, entrenched, group2, recruit, inspire, commandTR }, ["Imperial"]);
             trencherLeader.AddWeapons([aggressorHG, bladeBayonet, invaderAR]);
@@ -401,7 +402,7 @@ namespace Infrastructure.Data
 
             Unit commando = new("Imperial", "Wolfbane Commando", ["Trooper"], 4, 0, 5, 12, 14, 6, -1, 21, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { fierceCharge, unstoppable }, ["Imperial"]);
             commando.AddWeapons([aggressorHG, punisherShortSword]);
-            Unit commandoSup = new("Imperial", "Wolfbane Commando", ["Support"], 4, -3, 5, 12, 14, 6, -1, 21, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { fierceCharge, unstoppable }, ["Imperial"]);
+            Unit commandoSup = new("Imperial", "Wolfbane Commando HMG", ["Support"], 4, -3, 5, 12, 14, 6, -1, 21, 2, 10, 12, 30, null, 0, new List<UnitSpecialAbility> { fierceCharge, unstoppable }, ["Imperial"]);
             commandoSup.AddWeapons([chargerHMG, aggressorHG]);
             Unit commandoChiefton = new("Imperial", "Wolfbane Chieftain", ["Leader"], 6, 3, 5, 12, 15, 6, -2, 22, 3, 12, 12, 30, "Wolfbane Commando", 1, new List<UnitSpecialAbility> { fierceCharge, unstoppable, inspire, commandCommando }, ["Imperial"]);
             commandoChiefton.AddWeapons([aggressorHG, claymore]);
@@ -411,9 +412,9 @@ namespace Infrastructure.Data
             // Seed data for MI Units
             Unit hatamotoTrooper = new("Mishima", "Hatamoto", ["Trooper"], 4, 0, 4, 13, 16, 6, 0, 23, 2, 11, 13, 30, null, 0, new List<UnitSpecialAbility> { duelist3, executioner2, fearless, honorbound}, ["Mishima"]);
             hatamotoTrooper.AddWeapons([ceremonialBlades, shogunAR]);
-            Unit hatamotoSupport = new("Mishima", "Hatamoto", ["Support"], 4, -3, 4, 13, 16, 6, 0, 23, 2, 11, 13, 30, null, 0, new List<UnitSpecialAbility> { duelist3, executioner2, fearless, honorbound }, ["Mishima"]);
+            Unit hatamotoSupport = new("Mishima", "Hatamoto HMG", ["Support"], 4, -3, 4, 13, 16, 6, 0, 23, 2, 11, 13, 30, null, 0, new List<UnitSpecialAbility> { duelist3, executioner2, fearless, honorbound }, ["Mishima"]);
             hatamotoSupport.AddWeapons([ceremonialBlades, dragonfireHMG]);
-            Unit hatamotoSpecialist = new("Mishima", "Hatamoto", ["Operator","Specialist"],  4, 0, 4, 13, 16, 6, 0, 23, 2, 11, 13, 30, "Hatamoto", 1, new List<UnitSpecialAbility> { duelist3, executioner2, fearless, honorbound, tactical }, ["Mishima"]);
+            Unit hatamotoSpecialist = new("Mishima", "Hatamoto Operator", ["Specialist"],  4, 0, 4, 13, 16, 6, 0, 23, 2, 11, 13, 30, "Hatamoto", 1, new List<UnitSpecialAbility> { duelist3, executioner2, fearless, honorbound, tactical }, ["Mishima"]);
             hatamotoSpecialist.AddWeapons([ceremonialBlades, shogunAR, smokes, frags]);
             Unit hatamotoLeader = new("Mishima", "Hatamoto", ["Leader"], 5, 3, 4, 13, 16, 6, 0, 23, 2, 11, 13, 30, "Hatamoto", 1, new List<UnitSpecialAbility> { duelist3, executioner2, fearless, honorbound, inspire, commandHM }, ["Mishima"]);
             hatamotoLeader.AddWeapons([ceremonialBlades, airbrushSG]);
@@ -421,9 +422,9 @@ namespace Infrastructure.Data
 
             Unit shinobiTrooper = new("Mishima", "Shinobi", ["Trooper"], 4, 0, 5, 13, 14, 5, -1, 21, 2, 12, 11, 30, null, 0, new List<UnitSpecialAbility> { duelist1, shift}, ["Mishima"]);
             shinobiTrooper.AddWeapons([ceremonialBlades, windriderSMG]);
-            Unit shinobiSupport = new("Mishima", "Shinobi", ["Support"], 4, 0, 5, 13, 14, 5, -1, 21, 2, 12, 11, 30, null, 0, new List<UnitSpecialAbility> { duelist1, shift, firstAid10}, ["Mishima"]);
+            Unit shinobiSupport = new("Mishima", "Shinobi Sniper", ["Support"], 4, 0, 5, 13, 14, 5, -1, 21, 2, 12, 11, 30, null, 0, new List<UnitSpecialAbility> { duelist1, shift, firstAid10}, ["Mishima"]);
             shinobiSupport.AddWeapons([ceremonialBlades, archerSR]);
-            Unit shinobiSpecialist = new("Mishima", "Shinobi", ["Medic", "Specialist"], 4, 0, 5, 13, 14, 5, -1, 21, 2, 12, 11, 30, "Shinobi", 1, new List<UnitSpecialAbility> { duelist1, shift }, ["Mishima"]);
+            Unit shinobiSpecialist = new("Mishima", "Shinobi Medic", [ "Specialist"], 4, 0, 5, 13, 14, 5, -1, 21, 2, 12, 11, 30, "Shinobi", 1, new List<UnitSpecialAbility> { duelist1, shift }, ["Mishima"]);
             shinobiSpecialist.AddWeapons([ceremonialBlades, windriderSMG, smokes, frags]);
             Unit shinobiLeader = new("Mishima", "Shinobi", ["Leader"], 5, 0, 5, 13, 14, 5, -1, 21, 2, 12, 11, 30, "Shinobi", 1, new List<UnitSpecialAbility> { duelist1, shift, inspire, commandSB }, ["Mishima"]);
             shinobiLeader.AddWeapons([ceremonialBlades, airbrushSG]);
@@ -435,7 +436,7 @@ namespace Infrastructure.Data
 
             Unit samuraiTrooper = new("Mishima", "Samurai", ["Trooper"], 3, 0, 4, 10, 12, 5, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { group2 }, ["Mishima"]);
             samuraiTrooper.AddWeapons([ceremonialBlades, shogunAR]);
-            Unit samuraiSupp = new("Mishima", "Samurai", ["Support"], 3, -1, 4, 10, 12, 5, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { group2 }, ["Mishima"]);
+            Unit samuraiSupp = new("Mishima", "Samurai Flamethrower", ["Support"], 3, -1, 4, 10, 12, 5, 0, 21, 2, 10, 11, 30, null, 0, new List<UnitSpecialAbility> { group2 }, ["Mishima"]);
             samuraiSupp.AddWeapons([ceremonialBlades, gehennaPuker]);
             Unit samuraiLD = new("Mishima", "Samurai", ["Leader"], 3, -1, 4, 10, 12, 5, 0, 21, 2, 10, 11, 30, "Samurai", 1, new List<UnitSpecialAbility> { group2, inspire, commandSM }, ["Mishima"]);
             samuraiLD.AddWeapons([ceremonialBlades, shogunAR]);
@@ -443,14 +444,14 @@ namespace Infrastructure.Data
             // Seed data for BH Units
             Unit mortificatorTrooper = new("Brotherhood", "Mortificator", ["Trooper", "Seconding"], 6, 0, 6, 14, 16, 6, -2, 20, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { camouflage2, dodge, executioner2, firstStrike, gymnastic, shadowed }, ["Brotherhood", "Seconding"]);
             mortificatorTrooper.AddWeapons([silencedNemesisHG, mortisBlade, smokes]);
-            Unit mortificatorTrooperUnique = new("Brotherhood", "Redemtion Assassin", ["Trooper", "Unique", "Seconding"], 7, 0, 6, 15, 17, 6, -2, 20, 2, 13, 15, 30, null, 0, new List<UnitSpecialAbility> {advancedDeploy ,camouflage2, dodge, executioner2, firstStrike, gymnastic, shadowed }, ["Brotherhood", "Seconding"]);
+            Unit mortificatorTrooperUnique = new("Brotherhood", "Redemption Assassin", ["Trooper", "Unique", "Seconding"], 7, 0, 6, 15, 17, 6, -2, 20, 2, 13, 15, 30, null, 0, new List<UnitSpecialAbility> {advancedDeploy ,camouflage2, dodge, executioner2, firstStrike, gymnastic, shadowed }, ["Brotherhood", "Seconding"]);
             mortificatorTrooperUnique.AddWeapons([avalanceHG, mortisBlade, smokes]);
             Unit mortificatorLeader = new("Brotherhood", "Mortificator", ["Leader", "Seconding"], 7, 2, 6, 14, 16, 6, -2, 20, 2, 13, 13, 30, "Mortificator", 1, new List<UnitSpecialAbility> { camouflage2, dodge, executioner2, firstStrike, gymnastic, shadowed, inspire, commandMT }, ["Brotherhood", "Seconding"]);
             mortificatorLeader.AddWeapons([silencedNemesisHG, mortisBlade, smokes]);
 
             Unit sacredWarriorTrooper = new("Brotherhood", "Sacred Warrior", ["Trooper"], 4, 0, 4, 12, 14, 5, -1, 23, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { faith1, fearless, duelist2}, ["Brotherhood"]);
             sacredWarriorTrooper.AddWeapons([avengerSword, r75RetributorCB]);
-            Unit sacredWarriorSupport = new("Brotherhood", "Sacred Warrior", ["Support"], 4, -2, 4, 12, 14, 5, -1, 23, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { faith1, fearless, duelist2 }, ["Brotherhood"]);
+            Unit sacredWarriorSupport = new("Brotherhood", "Sacred Warrior LMG", ["Support"], 4, -2, 4, 12, 14, 5, -1, 23, 2, 13, 13, 30, null, 0, new List<UnitSpecialAbility> { faith1, fearless, duelist2 }, ["Brotherhood"]);
             sacredWarriorSupport.AddWeapons([avengerSword, eruptorFT, eruptorLMG]);
 
             Unit furyEliteTrooper = new("Brotherhood", "Fury Elite Guard", ["Trooper"], 6, 0, 4, 13, 16, 5, -1, 23, 3, 14, 16, 30, null, 0, new List<UnitSpecialAbility> { faith1, fierceCharge }, ["Brotherhood"]);
@@ -463,75 +464,79 @@ namespace Infrastructure.Data
             Unit undeadLeagionnarie = new("Dark Legion - Algeroth", "Undead Legionnaire", ["Trooper", "Dark Cult"],
                 2, 0, 4, 10, 10, 5, 1, 18, 2, 11, 8, 30,
                 null, 0, 
-                new List<UnitSpecialAbility> { group3, relentless, zombie }, ["Dark Legion - Algeroth", "Dark Cult"]);
+                new List<UnitSpecialAbility> { group3, relentless, zombie }, ["Algeroth", "Dark Cult"]);
             undeadLeagionnarie.AddWeapons([bladeBayonet, kratachAR]);
 
             Unit necromutantTrooper = new("Dark Legion - Algeroth", "Necromutant", ["Trooper", "Dark Cult"],
                 4, 0, 4, 12, 12, 6, 0, 22, 2, 12, 11, 30,
                 null, 0,
-                new List<UnitSpecialAbility> { controller6, fearless }, ["Dark Legion - Algeroth", "Dark Cult"]);
+                new List<UnitSpecialAbility> { controller6, fearless }, ["Algeroth", "Demnogonis", "Ilian", "Muawijhe", "Semai", "Dark Cult"]);
             necromutantTrooper.AddWeapons([sectionerBayonet, belzarachAR]);
-            Unit necromutantSupport = new("Dark Legion - Algeroth", "Necromutant", ["Support"],
-               4, -1, 4, 12, 12, 6, 0, 22, 2, 12, 11, 30,
-               null, 0,
-               new List<UnitSpecialAbility> { fearless }, ["Dark Legion - Algeroth"]);
+            Unit necromutantSupport = new("Dark Legion - Algeroth", "Tormentor", ["Support"], 4, -1, 4, 12, 12, 6, 0, 22, 2, 12, 11, 30, null, 0,
+               new List<UnitSpecialAbility> { fearless }, ["Algeroth"]);
             necromutantSupport.AddWeapons([sectionerBayonet, tormetorFT, gasGrenade]);
 
             Unit necromutantLeader = new("Dark Legion - Algeroth", "Necromutant", ["Leader"],
                 4, 1, 4, 11, 11, 6, 0, 22, 2, 12, 9, 30,
                 null, 0,
-                new List<UnitSpecialAbility> { controller6, fearless , commandUL, inspire}, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { controller6, fearless , commandUL, inspire}, ["Algeroth"]);
             necromutantLeader.AddWeapons([sectionerBayonet, belzarachAR]);
 
             Unit centurion = new("Dark Legion - Algeroth", "Centurion", ["Leader"],
                 6, 4, 5, 12, 14, 7, -1, 22, 3, 12, 13, 30,
                 "Undead Legionnaire, Necromutant", 1,
-                new List<UnitSpecialAbility> { controller9, commandULNM1, fierceCharge, inspire }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { controller9, commandULNM1, fierceCharge, inspire }, ["Algeroth"]);
             centurion.AddWeapons([skalakSword, voricheHG, smokes]);
+
+            Unit centurionMorgas = new("Dark Legion - Algeroth", "Centurion Morgas", ["Leader", "Unique"],
+    6, 4, 5, 12, 14, 7, -1, 22, 3, 12, 13, 30,
+    "Undead Legionnaire", 3,
+    new List<UnitSpecialAbility> { controller9, commandULNM1, fierceCharge, inspire, trainingFierceChargeUndead }, ["Algeroth"]);
+            centurionMorgas.AddWeapons([skalakSword, voricheHG, smokes]);
 
             Unit stalkers = new("Dark Legion - Algeroth", "Pretorian Stalker", ["Support"],
                 10, -2, 5, 14, 14, 7, -1, 23, 3, 13, 14, 40,
                 null, 0,
-                new List<UnitSpecialAbility> { aggressive, camouflage1, packHunterPS,preciseSenses }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { aggressive, camouflage1, packHunterPS,preciseSenses }, ["Algeroth", "Demnogonis", "Ilian", "Muawijhe", "Semai"]);
             stalkers.AddWeapons([sectionerBayonet, carcassGrenadeLauncher, incinerator, scytheOfSemai]);
 
-            Unit razideHMG1 = new("Dark Legion - Algeroth", "Razide", ["Support"],
+            Unit razideHMG1 = new("Dark Legion - Algeroth", "Razide Nazgaroth", ["Support"],
                 12, -3, 4, 12, 14, 10, 2, 25, 4, 13, 14, 50,
                 null, 0,
-                new List<UnitSpecialAbility> { driven, firingStance, shakeItOff }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { driven, firingStance, shakeItOff }, ["Algeroth", "Demnogonis", "Ilian", "Muawijhe", "Semai"]);
             razideHMG1.AddWeapons([nazgarothHMG]);
-            Unit razideHMG2 = new("Dark Legion - Algeroth", "Razide", ["Support"],
+            Unit razideHMG2 = new("Dark Legion - Algeroth", "Razide Ashnazgaroth", ["Support"],
                 12, -3, 4, 12, 14, 10, 2, 25, 4, 13, 14, 50,
                 null, 0,
-                new List<UnitSpecialAbility> { driven, firingStance, shakeItOff }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { driven, firingStance, shakeItOff }, ["Algeroth", "Demnogonis", "Ilian", "Muawijhe", "Semai"]);
             razideHMG2.AddWeapons([ashnazgarothHMG]);
-            Unit razideHellblaster = new("Dark Legion - Algeroth", "Razide", ["Support"],
+            Unit razideHellblaster = new("Dark Legion - Algeroth", "Razide Hellblaster", ["Support"],
                 12, -2, 4, 12, 14, 10, 2, 25, 4, 13, 14, 50,
                 null, 0,
-                new List<UnitSpecialAbility> { driven, firingStance, shakeItOff }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { driven, firingStance, shakeItOff }, ["Algeroth", "Demnogonis", "Ilian", "Muawijhe", "Semai"]);
             razideHellblaster.AddWeapons([hellblasterLauncher]);
 
             Unit nepharite= new("Dark Legion - Algeroth", "Nepharite", ["Leader"],
                 13, 2, 5, 12, 15, 10, 0, 24, 4, 15, 16, 50,
                 "Undead Legionnaire, Necromutant", 4,
-                new List<UnitSpecialAbility> {awareness, commandAA, controller12, inspire, nervesOfSteel, shakeItOff }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> {awareness, commandAA, controller12, inspire, nervesOfSteel, shakeItOff }, ["Algeroth"]);
             nepharite.AddWeapons([azogar, devouringDarkness]);
             Unit immaculate = new("Dark Legion - Algeroth", "Immaculate Fury", ["Support"],
                 8, -1, 4, 13, 12, 6, 1, 23, 3, 14, 12, 40,
                 null, 0,
-                new List<UnitSpecialAbility> { aggressive, fearless, rebreather0}, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { aggressive, fearless, rebreather0}, ["Algeroth"]);
             immaculate.AddWeapons([soullessShriek, soulshearer]);
 
             Unit nassal = new("Dark Legion - Algeroth", "Nassal", ["Leader"],
                 7, 1, 5, 13, 15, 7, -1, 22, 3, 10, 14, 30,
-                "Necromutant", 1,
-                new List<UnitSpecialAbility> { determination, fearless, rebreather5, commandCentAndNecro, trainingDeterminationNecro }, ["Dark Legion - Algeroth"]);
+                "Centurion, Necromutant", 1,
+                new List<UnitSpecialAbility> { determination, fearless, rebreather5, commandCentAndNecro, trainingDeterminationNecro }, ["Algeroth"]);
             nassal.AddWeapons([belzarachAR, skalakSword, frags]);
 
             Unit nassalAlpha = new("Dark Legion - Algeroth", "Nassal Alpha", ["Leader"],
                 7, 1, 5, 13, 15, 7, -1, 22, 3, 10, 14, 30,
                 "Centurion, Necromutant", 1,
-                new List<UnitSpecialAbility> { determination, fearless, rebreather5, commandCentAndNecro, trainingFearlessCent }, ["Dark Legion - Algeroth"]);
+                new List<UnitSpecialAbility> { determination, fearless, rebreather5, commandCentAndNecro, trainingFearlessCent }, ["Algeroth"]);
             nassalAlpha.AddWeapons([groganach, underslungGrenadeAlg, skalakSword, frags]);
 
             Unit cartelAgent = new ("Cartel", "Cartel Agent", ["Trooper", "Advisor"],
@@ -577,10 +582,10 @@ namespace Infrastructure.Data
             Asset selfRepair = new("Necrotech", "Self Repair", 1, "When Activated with Wound Counters, this Unit may make a TN(10) Test to remove one Wound Counter once per game.");
             Asset subdermalImplants = new("Necrotech", "Subdermal Implants", 1, "Designate a Unit with AR 22 or less. That Unit’s AR increases by +1.");
 
-            Asset invokeFrenzy = new("Algeroth", "Invoke Frenzy", 1, "A Unit with Command (X) may grant Fierce Charge to a Friendly Unit within 12 Inches and LOS.");
-            Asset distort = new("Algeroth", "Distort", 1, "For one Turn, Enemy Units within 2 Inches suffer -2 CC, ST, and LD.");
-            Asset alphaLegionnaire = new("Algeroth", "Alpha Legionnaire", 1, "An Undead Legionnaire gains +1 CC, +1 MW, and Controller (3).");
-            Asset centurionSpecialForces = new("Algeroth", "Centurion Special Forces", 1, "For each Alpha Nassal Unit, up to two Centurion Units may replace Leader with Trooper.");
+            Asset invokeFrenzy = new("Dark Legion - Algeroth", "Invoke Frenzy", 1, "A Unit with Command (X) may grant Fierce Charge to a Friendly Unit within 12 Inches and LOS.");
+            Asset distort = new("Dark Legion - Algeroth", "Distort", 1, "For one Turn, Enemy Units within 2 Inches suffer -2 CC, ST, and LD.");
+            Asset alphaLegionnaire = new("Dark Legion - Algeroth", "Alpha Legionnaire", 1, "An Undead Legionnaire gains +1 CC, +1 MW, and Controller (3).");
+            Asset centurionSpecialForces = new("Dark Legion - Algeroth", "Centurion Special Forces", 1, "For each Alpha Nassal Unit, up to two Centurion Units may replace Leader with Trooper.");
             
             List<Asset> assets = new List<Asset> { fireSupport, reliability, theMomentHasCome, commandHelm, cyberneticPowerArm, extraKit, hyperactivator, intelMisdirection, missionCritical, airStrike, helicopterDeployment, supplyDrop, arcaneImmunity, networkHub, subrealLink, clanRivalry, seizeTheInitiative, toTheLastWarrior, heirloomBlade, honoredCharge, daimyo, f214Flamer, devotionAndZeal, wordOfTheCardinal, carcassSuit, selfRepair, subdermalImplants, invokeFrenzy, distort, alphaLegionnaire, centurionSpecialForces };
             context.Assets.AddRange(assets);

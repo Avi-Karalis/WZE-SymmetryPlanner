@@ -341,6 +341,19 @@ export function useForceLists() {
 
     async function validate(forceListId) {
         if (!isOnline()) throw new Error('Online validation is unavailable while offline.')
+        const userId = currentUserId()
+        let localList = userId ? await getOfflineList(userId, forceListId) : null
+
+        if (localList?.syncStatus === 'conflict')
+            throw new Error(localList.syncError ?? 'Resolve the synchronization conflict before validating this force list.')
+
+        if (localList?.syncStatus === 'pending') {
+            await syncPending()
+            localList = await getOfflineList(userId, forceListId)
+            if (localList?.syncStatus !== 'synced')
+                throw new Error(localList?.syncError ?? syncError.value ?? 'Force list changes could not be synchronized; validation was not run.')
+        }
+
         const response = await $axios.post(`/force-lists/${forceListId}/validate`)
         return response.data
     }

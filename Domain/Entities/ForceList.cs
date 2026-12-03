@@ -16,6 +16,10 @@ namespace Domain.Entities {
         public ICollection<ForceListAsset> ForceListAssets { get; set; } = new List<ForceListAsset>();
         public ICollection<ForceListUnit> ForceListUnits { get; set; } = new List<ForceListUnit>();
         private static readonly string[] AllyDesignations ={"Advisor","Seconding","Dark Cult"};
+        private static readonly HashSet<string> DarkLegionForbiddenAllyFactions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Cartel", "Mishima", "Bauhaus", "Capitol", "Brotherhood", "Imperial", "Cybertronic"
+        };
 
         private IEnumerable<Unit> Units =>
             ForceListUnits.Select(flu => flu.Unit);
@@ -45,8 +49,15 @@ namespace Domain.Entities {
         private bool IsDarkLegionFaction(string faction) =>
             faction.Contains("Dark Legion", StringComparison.OrdinalIgnoreCase);
 
+        private bool HasDarkLegionForceOrDarkCultUnit() =>
+            IsDarkLegionFaction(Faction) || Units.Any(unit =>
+                IsDarkLegionFaction(unit.Faction) ||
+                unit.Designation.Any(designation => designation.Equals("Dark Cult", StringComparison.OrdinalIgnoreCase)));
+
         private void ValidateLeaderRequirement(List<string> errors) {
-            if (!Units.Any(u => HasEffectiveDesignation(u, "Leader")))
+            int leaders = Units.Count(unit => HasEffectiveDesignation(unit, "Leader"));
+            int replacedCenturions = GetCenturionTrooperConversions().Values.Sum();
+            if (leaders <= replacedCenturions)
                 errors.Add("Force must include at least one Leader.");
         }
         private void ValidateAssets(List<string> errors) {
@@ -86,12 +97,18 @@ namespace Domain.Entities {
                     if (!Allegiance.Name.Equals("Servants of Darkness", StringComparison.OrdinalIgnoreCase))
                         errors.Add("Dark Cult Allies require Servants of Darkness allegiance.");
 
+                    if (Faction.Equals("Brotherhood", StringComparison.OrdinalIgnoreCase))
+                        errors.Add("Brotherhood Forces may not take Dark Cult Allies.");
+
                     if (IsDarkLegionFaction(Faction))
                         errors.Add("Dark Legion Forces may not take Dark Cult Allies.");
                 }
 
-                if (hasAdvisor && IsDarkLegionFaction(Faction))
-                    errors.Add("Dark Legion Forces may not take Advisor Allies.");
+                if (hasAdvisor && HasDarkLegionForceOrDarkCultUnit())
+                    errors.Add("Advisor Allies may not be included in a Force with Dark Legion or Dark Cult units.");
+
+                if (IsDarkLegionFaction(Faction) && DarkLegionForbiddenAllyFactions.Contains(ally.Faction))
+                    errors.Add($"Dark Legion Forces may not take allies from {ally.Faction}.");
 
                 if (!hasSeconding && !hasDarkCult && !hasAdvisor)
                     errors.Add($"Unit '{ally.UnitType}' has an unrecognised ally designation.");
@@ -100,12 +117,16 @@ namespace Domain.Entities {
 
 
         private void ValidateLeaderAndSpecialistTrooperConsumption(List<string> errors) {
+            Dictionary<string, int> replacedCenturions = GetCenturionTrooperConversions();
+
             // Pool: only units with "Trooper" designation, keyed by (UnitType, "Trooper") so a
             // Venusian Ranger Trooper and a Blitzer Trooper are counted separately.
             var trooperPool = Units
                 .Where(u => HasEffectiveDesignation(u, "Trooper"))
                 .GroupBy(u => u.UnitType, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+            foreach (var conversion in replacedCenturions)
+                trooperPool[conversion.Key] = trooperPool.GetValueOrDefault(conversion.Key) + conversion.Value;
 
             // Leaders and Specialists are checked independently against the same pool
             // (one Trooper can satisfy both a Leader AND a Specialist of the same type).
@@ -122,18 +143,22 @@ namespace Domain.Entities {
 
                 foreach (var group in groups) {
                     int unitCount = group.Count();
+                    Unit sample = group.First();
+                    if (role == "Leader" && replacedCenturions.TryGetValue(sample.UnitType, out int replacedCount))
+                        unitCount -= replacedCount;
+                    if (unitCount <= 0)
+                        continue;
+
                     int required = unitCount * group.Key.LimitValue;
 
                     // Preserve original casing for error messages
-                    Unit sample = group.First();
                     string unitType = sample.UnitType;
                     string trooperType = sample.DesignationTypeLimit!;
 
                     // Troopers must match both UnitType (via DesignationTypeLimit) AND
                     // have the "Trooper" designation (enforced by the pool filter above).
 
-                    bool allowCenturionLeaders = unitType.Equals("Nassal Alpha", StringComparison.OrdinalIgnoreCase);
-                    int available = CountAvailableTroopers(trooperPool, trooperType, allowCenturionLeaders);
+                    int available = CountAvailableTroopers(trooperPool, trooperType);
                     if (available < required)
                         errors.Add(
                             $"{unitCount} {unitType} {role}(s) require {required} '{trooperType}' Trooper(s), but only {available} available.");
@@ -141,21 +166,35 @@ namespace Domain.Entities {
             }
         }
 
-        private int CountAvailableTroopers(Dictionary<string, int> pool, string type, bool allowCenturionLeaders) {
+        private Dictionary<string, int> GetCenturionTrooperConversions() {
+            var conversions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            bool hasAsset = ForceListAssets.Any(link =>
+                string.Equals(link.Asset?.Name, "Centurion Special Forces", StringComparison.OrdinalIgnoreCase));
+            if (!hasAsset)
+                return conversions;
+
+            int remaining = Units.Count(unit => unit.UnitType.Equals("Nassal Alpha", StringComparison.OrdinalIgnoreCase)) * 2;
+            foreach (var group in Units
+                .Where(unit => UnitTypeMatches(unit.UnitType, "Centurion") && HasEffectiveDesignation(unit, "Leader"))
+                .GroupBy(unit => unit.UnitType, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)) {
+                if (remaining == 0)
+                    break;
+
+                int converted = Math.Min(remaining, group.Count());
+                conversions[group.Key] = converted;
+                remaining -= converted;
+            }
+
+            return conversions;
+        }
+
+        private int CountAvailableTroopers(Dictionary<string, int> pool, string type) {
             string[] allowedTypes = type.Split(',').Select(t => t.Trim()).ToArray();
-            int available = type.Equals("Any", StringComparison.OrdinalIgnoreCase)
+            return type.Equals("Any", StringComparison.OrdinalIgnoreCase)
                 ? pool.Values.Sum()
                 : pool.Where(entry => allowedTypes.Any(allowedType => UnitTypeMatches(entry.Key, allowedType)))
                     .Sum(entry => entry.Value);
-
-            if (allowCenturionLeaders && (type.Equals("Any", StringComparison.OrdinalIgnoreCase) ||
-                allowedTypes.Any(allowedType => UnitTypeMatches("Centurion", allowedType)))) {
-                available += Units.Count(u => UnitTypeMatches(u.UnitType, "Centurion")
-                    && HasEffectiveDesignation(u, "Leader")
-                    && !HasEffectiveDesignation(u, "Trooper"));
-            }
-
-            return available;
         }
 
         private bool UnitTypeMatches(string unitType, string type) =>

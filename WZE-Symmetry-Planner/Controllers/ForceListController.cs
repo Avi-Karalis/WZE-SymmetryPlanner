@@ -89,8 +89,12 @@ namespace WZE_Symmetry_Planner.Controllers {
         public async Task<IActionResult> AddUnit(Guid id, Guid unitId) {
             var ownershipResult = await CheckOwnership(id);
             if (ownershipResult != null) return ownershipResult;
-            var added = await _service.AddUnitAsync(id, unitId, CanSeeTestingUnits);
-            return added ? NoContent() : NotFound();
+            try {
+                var added = await _service.AddUnitAsync(id, unitId, CanSeeTestingUnits);
+                return added ? NoContent() : NotFound();
+            } catch (ArgumentException ex) {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpPost("{id}/units/rem")]

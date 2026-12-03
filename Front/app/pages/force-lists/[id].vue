@@ -122,7 +122,8 @@
 							">
 							<div class="flex items-center justify-between">
 								<div>
-									<span class="font-medium">{{ unit.faction }}
+									<span class="font-medium">
+										<!-- {{ unit.faction }} -->
 										{{ unit.unitType }}</span>
 									<span class="ml-2 text-xs text-gray-400">{{
 										unit.designation?.join(", ")
@@ -252,7 +253,8 @@
 							class="unit-card-available group cursor-pointer" @click="addUnit(unit)">
 							<div class="flex items-center justify-between">
 								<div>
-									<span class="font-medium text-sm">{{ unit.faction }}
+									<span class="font-medium text-sm">
+										<!-- {{ unit.faction }} -->
 										{{ unit.unitType }}</span>
 									<span class="ml-2 text-xs" :class="allyBadgeClass(unit)">{{
 										unit.designation?.join(", ")
@@ -336,7 +338,9 @@
 							<!-- Unit header -->
 							<div class="flex items-center justify-between mb-3">
 								<div>
-									<span class="font-bold text-base">{{ unit.faction }} {{ unit.unitType }}</span>
+									<span class="font-bold text-base">
+										<!-- {{ unit.faction }}  -->
+										{{ unit.unitType }}</span>
 									<span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{
 										unit.designation?.join(', ')
 									}}</span> <span v-if="unit.designationTypeLimit"
@@ -622,9 +626,21 @@ const allegianceClass = computed(() => {
 })
 
 const ALLY_DESIGNATIONS = ['Advisor', 'Seconding', 'Dark Cult']
+const DARK_LEGION_FORBIDDEN_ALLY_FACTIONS = new Set([
+    'cartel', 'mishima', 'bauhaus', 'capitol', 'brotherhood', 'imperial', 'cybertronic',
+])
 
 function isAlly(unit) {
 	return unit.designation?.some((d) => ALLY_DESIGNATIONS.some((a) => d.toLowerCase() === a.toLowerCase()))
+}
+
+function isPermittedAlly(unit) {
+    const listFaction = forceList.value?.faction?.toLowerCase() ?? ''
+    const unitFaction = unit.faction?.toLowerCase() ?? ''
+    if (!listFaction || !unitFaction || listFaction === unitFaction) return true
+
+    if (listFaction.includes('dark legion') && DARK_LEGION_FORBIDDEN_ALLY_FACTIONS.has(unitFaction)) return false
+    return !(listFaction === 'brotherhood' && unit.designation?.some((d) => d.toLowerCase() === 'dark cult'))
 }
 
 function allyBadgeClass(unit) {
@@ -637,7 +653,7 @@ function allyBadgeClass(unit) {
 const availableUnits = computed(() => {
     return [
         ...new Map(
-            [...factionUnits.value, ...allyUnits.value].map((unit) => [
+            [...factionUnits.value, ...allyUnits.value.filter(isPermittedAlly)].map((unit) => [
                 unit.id,
                 unit,
             ]),
@@ -743,7 +759,10 @@ async function runValidation() {
 	try {
 		validationResult.value = await validate(forceList.value.id)
 	} catch (e) {
-        alert('Validation failed: ' + getErrorMessage(e))
+        validationResult.value = {
+            isValid: false,
+            errors: [getErrorMessage(e)],
+        }
 	} finally {
 		validating.value = false
 	}

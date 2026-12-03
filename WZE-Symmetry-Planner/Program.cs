@@ -49,13 +49,25 @@ string GetRequiredEnvironmentVariable(string name) =>
     Environment.GetEnvironmentVariable(name)
     ?? throw new InvalidOperationException($"The required environment variable '{name}' is not set.");
 
+string databaseTarget = builder.Environment.IsDevelopment()
+    ? Environment.GetEnvironmentVariable("DATABASE_TARGET") ?? builder.Configuration["Database:Target"] ?? "Live"
+    : "Live";
+if (!databaseTarget.Equals("Local", StringComparison.OrdinalIgnoreCase)
+    && !databaseTarget.Equals("Live", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException("DATABASE_TARGET must be either 'Local' or 'Live'.");
+}
+
+bool useLocalDatabase = databaseTarget.Equals("Local", StringComparison.OrdinalIgnoreCase);
+string databaseVariablePrefix = useLocalDatabase ? "LOCALDB_" : "DB_";
+string passwordVariable = useLocalDatabase ? "LOCALPOSTGRESPSW" : "POSTGRESPSW";
 string connectionString = new NpgsqlConnectionStringBuilder
 {
-    Host = GetRequiredEnvironmentVariable("DB_HOST"),
-    Port = int.Parse(GetRequiredEnvironmentVariable("DB_PORT")),
-    Database = GetRequiredEnvironmentVariable("DB_NAME"),
-    Username = GetRequiredEnvironmentVariable("DB_USER"),
-    Password = GetRequiredEnvironmentVariable("POSTGRESPSW")
+    Host = GetRequiredEnvironmentVariable($"{databaseVariablePrefix}HOST"),
+    Port = int.Parse(GetRequiredEnvironmentVariable($"{databaseVariablePrefix}PORT")),
+    Database = GetRequiredEnvironmentVariable($"{databaseVariablePrefix}NAME"),
+    Username = GetRequiredEnvironmentVariable($"{databaseVariablePrefix}USER"),
+    Password = GetRequiredEnvironmentVariable(passwordVariable)
 }.ConnectionString;
 builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 

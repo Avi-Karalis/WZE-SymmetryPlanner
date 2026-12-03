@@ -22,8 +22,10 @@ namespace Infrastructure.Repositories {
         public async Task<IEnumerable<Asset>> GetAllByFactionAsync(string faction, bool includeTesting) {
             IQueryable<Asset> assets = _context.Assets
                 .Where(a => a.DeletedAt == null && (a.Status == 0 || (includeTesting && a.Status == 1)));
-            if (faction.Contains("Dark Legion -")) { 
-                assets = assets.Where(a => a.Faction == faction || a.Faction == "Necrotech");
+            const string darkLegionPrefix = "Dark Legion - ";
+            if (faction.StartsWith(darkLegionPrefix, StringComparison.OrdinalIgnoreCase)) {
+                string darkLegionFaction = faction[darkLegionPrefix.Length..].Trim();
+                assets = assets.Where(a => a.Faction == darkLegionPrefix +darkLegionFaction || a.Faction == "Necrotech");
             } else {
                 assets = assets.Where(a => a.Faction == faction || a.Faction == "General");
             }

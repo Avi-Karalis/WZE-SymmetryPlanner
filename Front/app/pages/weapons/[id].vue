@@ -53,7 +53,7 @@
           >
             <span class="font-medium">{{ sa.name }}</span>
             <span v-if="sa.valueX" class="text-yellow-600 dark:text-yellow-300 ml-1">({{ sa.valueX }})</span>
-            <p v-if="sa.description" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ sa.description }}</p>
+            <p v-if="sa.description" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ formatSpecialAbilityDescription(sa.description, sa) }}</p>
           </div>
         </div>
         <p v-else class="text-gray-500 text-sm">No special abilities.</p>
@@ -65,6 +65,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { formatSpecialAbilityDescription } from '~/utils/specialAbility'
 
 const route = useRoute()
 const { getById, loading, error } = useWeapons()

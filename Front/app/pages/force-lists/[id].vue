@@ -441,7 +441,7 @@
 													class="font-semibold not-italic text-gray-700 dark:text-gray-300">{{
 														sa.name }}<span v-if="sa.valueX"> ({{ sa.valueX }})</span>:</span>
 												{{
-													sa.description }}
+													formatSpecialAbilityDescription(sa.description, sa) }}
 											</div>
 										</div>
 									</div>
@@ -466,7 +466,7 @@
 									<span class="font-semibold not-italic text-gray-700 dark:text-gray-300">{{ sa.name
 									}}<span v-if="sa.valueX || sa.valueY"> ({{ [sa.valueX,
 										sa.valueY].filter(Boolean).join(', ')
-										}})</span>:</span> {{ sa.description }}
+										}})</span>:</span> {{ formatSpecialAbilityDescription(sa.description, sa) }}
 								</div>
 							</div>
 						</div>
@@ -498,6 +498,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
+import { formatSpecialAbilityDescription } from '~/utils/specialAbility'
 
 const route = useRoute()
 const { getById, addUnit: apiAddUnit, removeUnit: apiRemoveUnit, addAsset: apiAddAsset, removeAsset: apiRemoveAsset, validate, loading, getAssetsForFaction, resolveConflict: resolveListConflict, updateMetadata } = useForceLists()
@@ -794,9 +795,9 @@ function printRoster() {
         .gap-2 { gap: 8px; }
         .gap-1 { gap: 4px; }
         .grid { display: grid; }
-        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .grid-cols-5 { grid-template-columns: repeat(9, minmax(0, 1fr)); }
         .grid-cols-9 { grid-template-columns: repeat(9, minmax(0, 1fr)); }
-        .grid > div { white-space: nowrap; }
+        .grid > div { min-width: 0; white-space: nowrap; overflow: hidden; }
         .text-center { text-align: center; }
         .rounded { border-radius: 4px; }
         .bg-gray-100 { background: #f3f4f6; }

@@ -158,7 +158,12 @@ namespace Domain.Entities {
                     // Troopers must match both UnitType (via DesignationTypeLimit) AND
                     // have the "Trooper" designation (enforced by the pool filter above).
 
-                    int available = CountAvailableTroopers(trooperPool, trooperType);
+                    bool allowCenturionLeaders = unitType.Equals("Nassal Alpha", StringComparison.OrdinalIgnoreCase);
+                    int available = CountAvailableTroopers(
+                        trooperPool,
+                        trooperType,
+                        allowCenturionLeaders,
+                        replacedCenturions.Values.Sum());
                     if (available < required)
                         errors.Add(
                             $"{unitCount} {unitType} {role}(s) require {required} '{trooperType}' Trooper(s), but only {available} available.");
@@ -189,12 +194,26 @@ namespace Domain.Entities {
             return conversions;
         }
 
-        private int CountAvailableTroopers(Dictionary<string, int> pool, string type) {
+        private int CountAvailableTroopers(
+            Dictionary<string, int> pool,
+            string type,
+            bool allowCenturionLeaders,
+            int replacedCenturionCount) {
             string[] allowedTypes = type.Split(',').Select(t => t.Trim()).ToArray();
-            return type.Equals("Any", StringComparison.OrdinalIgnoreCase)
+            int available = type.Equals("Any", StringComparison.OrdinalIgnoreCase)
                 ? pool.Values.Sum()
                 : pool.Where(entry => allowedTypes.Any(allowedType => UnitTypeMatches(entry.Key, allowedType)))
                     .Sum(entry => entry.Value);
+
+            if (allowCenturionLeaders && (type.Equals("Any", StringComparison.OrdinalIgnoreCase) ||
+                allowedTypes.Any(allowedType => UnitTypeMatches("Centurion", allowedType)))) {
+                int centurionLeaders = Units.Count(unit => UnitTypeMatches(unit.UnitType, "Centurion")
+                    && HasEffectiveDesignation(unit, "Leader")
+                    && !HasEffectiveDesignation(unit, "Trooper"));
+                available += Math.Max(0, centurionLeaders - replacedCenturionCount);
+            }
+
+            return available;
         }
 
         private bool UnitTypeMatches(string unitType, string type) =>

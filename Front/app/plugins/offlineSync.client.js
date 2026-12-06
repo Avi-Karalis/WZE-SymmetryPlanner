@@ -1,5 +1,6 @@
-export default defineNuxtPlugin(nuxtApp => {
-    const { user } = useAuth()
+export default defineNuxtPlugin(async nuxtApp => {
+    const { user, initializeSession } = useAuth()
+    await initializeSession()
     const refreshOfflineData = () => nuxtApp.runWithContext(() => {
         const lists = useForceLists()
         return Promise.allSettled([lists.syncPending(), lists.preloadCatalog()])

@@ -20,7 +20,9 @@ export default defineNuxtConfig({
 		public: {
 			apiBase:
 				process.env.NUXT_PUBLIC_API_BASE ??
-				"https://localhost:7095/api",
+				(process.env.NODE_ENV === "development"
+					? "https://localhost:7095/api"
+					: "https://wze-symmetryplanner.onrender.com/api"),
 			googleClientId: process.env.NUXT_PUBLIC_GOOGLE_CLIENT_ID ?? "",
 		},
 	},

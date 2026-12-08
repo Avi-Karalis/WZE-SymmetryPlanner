@@ -34,6 +34,16 @@
 
             <div id="google-signin-btn"></div>
 
+            <div v-if="offlineAvailable" class="w-full flex flex-col gap-2">
+                <div class="h-px bg-gray-300 dark:bg-gray-600"></div>
+                <button class="btn-primary w-full" type="button" :disabled="unlocking" @click="unlockCachedSession">
+                    {{ unlocking ? 'Waiting for device authentication...' : 'Unlock cached lists offline' }}
+                </button>
+                <p class="text-xs text-gray-500 dark:text-gray-400 text-center">
+                    Device authentication unlocks only lists saved on this device. Online sign-in is required to sync.
+                </p>
+            </div>
+
             <p v-if="error" class="text-red-500 text-sm text-center">{{ error }}</p>
         </div>
     </div>
@@ -48,7 +58,8 @@ const email = ref('')
 const password = ref('')
 const isRegistering = ref(false)
 const submitting = ref(false)
-const { login, loginWithPassword, register } = useAuth()
+const unlocking = ref(false)
+const { login, loginWithPassword, register, unlockOffline, offlineAvailable } = useAuth()
 const router = useRouter()
 
 onMounted(() => {
@@ -116,6 +127,23 @@ async function handleCredentialResponse(response) {
         await router.push('/force-lists')
     } catch (e) {
         error.value = getErrorMessage(e)
+    }
+}
+
+async function unlockCachedSession() {
+    error.value = null
+    unlocking.value = true
+    try {
+        const offlineUser = await unlockOffline()
+        if (!offlineUser) {
+            error.value = 'No valid offline profile is available on this device. Sign in while online first.'
+            return
+        }
+        await router.push('/force-lists')
+    } catch {
+        error.value = 'Device authentication was not completed.'
+    } finally {
+        unlocking.value = false
     }
 }
 </script>

@@ -92,6 +92,8 @@ var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? "
 allowedOrigins = allowedOrigins
     .Append("https://wze-symmetryplanner-frontend.onrender.com")
     .Append("https://wze-symmetryplanner-kaml.onrender.com")
+    .Append("capacitor://localhost")
+    .Append("https://localhost")
     .Distinct(StringComparer.OrdinalIgnoreCase)
     .ToArray();
 

@@ -91,7 +91,7 @@ var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_ORIGINS") ?? "
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 allowedOrigins = allowedOrigins
     .Append("https://wze-symmetryplanner-frontend.onrender.com")
-    .Append("https://wze-symmetryplanner-kaml.onrender.com")
+    .Append("https://wze-symmetryplanner-kaml.onrender.com").Append("https://app.wze-symmetry-planner.online")
     .Distinct(StringComparer.OrdinalIgnoreCase)
     .ToArray();
 
